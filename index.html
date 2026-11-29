@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FreelanceQuote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="brand">FreelanceQuote</h1>
+    <p class="tagline">Type the rupees you want to keep. Get the exact dollar price to quote.</p>
+  </header>
+
+  <main>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button type="button" class="tab" role="tab" id="tab-quote" aria-controls="panel-quote" aria-selected="true" tabindex="0">Quote</button>
+      <button type="button" class="tab" role="tab" id="tab-payout" aria-controls="panel-payout" aria-selected="false" tabindex="-1">Payout Check</button>
+      <button type="button" class="tab" role="tab" id="tab-formula" aria-controls="panel-formula" aria-selected="false" tabindex="-1">Formula Check</button>
+    </div>
+
+    <section class="card panel" id="panel-quote" role="tabpanel" aria-labelledby="tab-quote" tabindex="0"></section>
+    <section class="card panel" id="panel-payout" role="tabpanel" aria-labelledby="tab-payout" tabindex="0" hidden></section>
+    <section class="card panel" id="panel-formula" role="tabpanel" aria-labelledby="tab-formula" tabindex="0" hidden></section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Fees change. Check the platform. Anonymous, numbers only.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
