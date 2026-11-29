@@ -140,7 +140,23 @@
         <p class="payout-gap-note" id="payout-gap-note" hidden>This gap includes the bank's rate spread and any bank fees.</p>
       </div>
     </section>
-    <section class="card panel" id="panel-formula" role="tabpanel" aria-labelledby="tab-formula" tabindex="0" hidden></section>
+    <section class="card panel formula-panel" id="panel-formula" role="tabpanel" aria-labelledby="tab-formula" tabindex="0" hidden>
+      <p class="formula-summary" id="formula-summary" aria-live="polite"></p>
+      <div class="formula-table-wrap" role="region" aria-label="Formula test results" tabindex="0">
+        <table class="formula-table">
+          <thead>
+            <tr><th scope="col">Test</th><th scope="col">Expected</th><th scope="col">Actual</th><th scope="col">Result</th></tr>
+          </thead>
+          <tbody id="formula-results"></tbody>
+        </table>
+      </div>
+      <p>For validation rows, 'error found' means the app correctly rejected bad input.</p>
+      <div class="formula-explanation">
+        <p>Quote = (money you need + withdrawal fee) divided by (1 minus the platform fee).</p>
+        <p>Example: you want $100, the withdrawal fee is $3 and the platform fee is 20%. (100 + 3) / 0.8 = $128.75.</p>
+        <p>Upwork's own help page shows that $20 net at a 10% fee equals $22.22.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">

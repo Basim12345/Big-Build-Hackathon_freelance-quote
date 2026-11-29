@@ -427,3 +427,68 @@ main,
   margin: 0.25rem 0 0;
   font-size: 0.8125rem;
 }
+
+.formula-summary {
+  margin: 0 0 0.85rem;
+  font-weight: 700;
+}
+
+.formula-pass {
+  color: var(--success);
+}
+
+.formula-fail {
+  color: #C0392B;
+}
+
+.formula-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid color-mix(in srgb, var(--charcoal) 14%, var(--white));
+  border-radius: 0.75rem;
+  overscroll-behavior-x: contain;
+}
+
+.formula-table {
+  width: 100%;
+  min-width: 38rem;
+  border-collapse: collapse;
+  background: var(--white);
+  font-size: 0.8125rem;
+  text-align: left;
+}
+
+.formula-table th,
+.formula-table td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--charcoal) 12%, var(--white));
+  vertical-align: top;
+}
+
+.formula-table thead th {
+  background: var(--background);
+  font-weight: 700;
+}
+
+.formula-table tbody th {
+  font-weight: 600;
+}
+
+.formula-table tbody tr:last-child th,
+.formula-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.formula-table td:last-child {
+  font-weight: 700;
+}
+
+.formula-explanation {
+  margin-top: 1rem;
+}
+
+.formula-explanation p {
+  margin: 0 0 0.65rem;
+  font-size: 0.875rem;
+}

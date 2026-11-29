@@ -13,6 +13,9 @@
         panel.hidden = !selected;
       }
     });
+    if (nextTab.id === "tab-formula" && typeof renderFormulaCheck === "function") {
+      renderFormulaCheck();
+    }
   }
 
   tabs.forEach(function (tab, index) {
@@ -250,59 +253,109 @@ var QR = (function () {
   };
 })();
 
-// Console checks. They run only when the page URL contains ?test=1.
-(function () {
-  if (typeof window === "undefined" || window.location.search.indexOf("test=1") === -1) {
-    return;
-  }
+// One source of truth for both the console checks and Formula Check tab.
+var QR_TEST_CASES = [
+  { name: "quoteUsd(20, 0, 10)", expected: 22.22, actual: function () { return QR.quoteUsd(20, 0, 10); } },
+  { name: "quoteUsd(20, 0.99, 10)", expected: 23.32, actual: function () { return QR.quoteUsd(20, 0.99, 10); } },
+  { name: "quoteUsd(100, 3, 20)", expected: 128.75, actual: function () { return QR.quoteUsd(100, 3, 20); } },
+  { name: "breakEvenPayout(3)", expected: 60, actual: function () { return QR.breakEvenPayout(3); } },
+  { name: "breakEvenPayout(0.99)", expected: 19.8, actual: function () { return QR.breakEvenPayout(0.99); } },
+  {
+    name: "Payout: impliedRate, gapPkr, gapPct for $100 and Rs 27,000",
+    expected: { rate: 270, gapPkr: 1000, gapPct: 3.57 },
+    actual: function () {
+      return {
+        rate: QR.impliedRate(27000, 100),
+        gapPkr: QR.gapPkr(280, 100, 27000),
+        gapPct: QR.gapPct(280, 100, 27000)
+      };
+    }
+  },
+  {
+    name: "breakdown(128.75, 3, 20, 280): you receive",
+    expected: { usd: 100, pkr: 28000 },
+    actual: function () {
+      var parts = QR.breakdown(128.75, 3, 20, 280);
+      return { usd: parts.youReceiveUsd, pkr: parts.youReceivePkr };
+    }
+  },
+  { name: "validate: service fee 100", expected: "error found", actual: function () { return QR.validate({ pkrWanted: 28000, rate: 280, withdrawalFeeUsd: 3, serviceFeePct: 100 }).length ? "error found" : "no error"; } },
+  { name: "validate: zero amount", expected: "error found", actual: function () { return QR.validate({ pkrWanted: 0, rate: 280, withdrawalFeeUsd: 3, serviceFeePct: 20 }).length ? "error found" : "no error"; } },
+  { name: "validate: empty value", expected: "error found", actual: function () { return QR.validate({ pkrWanted: "", rate: 280, withdrawalFeeUsd: 3, serviceFeePct: 20 }).length ? "error found" : "no error"; } }
+];
 
-  function report(name, passed) {
-    console.log((passed ? "PASS" : "FAIL") + " " + name);
-  }
-
-  function sameMoney(actual, expected) {
+function qrTestValuesEqual(actual, expected) {
+  if (typeof actual === "number" && typeof expected === "number") {
     return Math.round(actual * 100) === Math.round(expected * 100);
   }
+  if (actual && expected && typeof actual === "object" && typeof expected === "object") {
+    var actualKeys = Object.keys(actual).sort();
+    var expectedKeys = Object.keys(expected).sort();
+    if (actualKeys.join(",") !== expectedKeys.join(",")) return false;
+    for (var i = 0; i < actualKeys.length; i++) {
+      if (!qrTestValuesEqual(actual[actualKeys[i]], expected[expectedKeys[i]])) return false;
+    }
+    return true;
+  }
+  return actual === expected;
+}
 
-  report("quoteUsd(20, 0, 10) equals 22.22", sameMoney(QR.quoteUsd(20, 0, 10), 22.22));
-  report("quoteUsd(20, 0.99, 10) equals 23.32", sameMoney(QR.quoteUsd(20, 0.99, 10), 23.32));
-  report("quoteUsd(100, 3, 20) equals 128.75", sameMoney(QR.quoteUsd(100, 3, 20), 128.75));
-  report("breakEvenPayout(3) equals 60", sameMoney(QR.breakEvenPayout(3), 60));
-  report("breakEvenPayout(0.99) equals 19.8", sameMoney(QR.breakEvenPayout(0.99), 19.8));
+function formatQrTestValue(value) {
+  if (typeof value === "number") return String(Number(value.toFixed(2)));
+  if (value && typeof value === "object" && Object.prototype.hasOwnProperty.call(value, "usd")) {
+    return "$" + value.usd.toFixed(2) + " and Rs " + value.pkr.toLocaleString();
+  }
+  if (value && typeof value === "object" && Object.prototype.hasOwnProperty.call(value, "rate")) {
+    return value.rate.toFixed(2) + "; Rs " + value.gapPkr.toLocaleString() + "; " + value.gapPct.toFixed(2) + "%";
+  }
+  return String(value);
+}
 
-  var feeAt100 = QR.validate({
-    pkrWanted: 28000,
-    rate: 280,
-    withdrawalFeeUsd: 3,
-    serviceFeePct: 100
+// Console checks. They run only when the page URL contains ?test=1.
+(function () {
+  if (typeof window === "undefined" || window.location.search.indexOf("test=1") === -1) return;
+  QR_TEST_CASES.forEach(function (test) {
+    var passed = false;
+    try { passed = qrTestValuesEqual(test.actual(), test.expected); } catch (err) { passed = false; }
+    console.log((passed ? "PASS " : "FAIL ") + test.name);
   });
-  report("validate with service fee 100 returns at least one error", feeAt100.length >= 1);
-
-  var emptyValue = QR.validate({
-    pkrWanted: "",
-    rate: 280,
-    withdrawalFeeUsd: 3,
-    serviceFeePct: 20
-  });
-  report("validate with an empty value returns at least one error", emptyValue.length >= 1);
-
-  var zeroAmount = QR.validate({
-    pkrWanted: 0,
-    rate: 280,
-    withdrawalFeeUsd: 3,
-    serviceFeePct: 20
-  });
-  report("validate with a zero amount returns at least one error", zeroAmount.length >= 1);
-
-  var parts = QR.breakdown(128.75, 3, 20, 280);
-  report(
-    "breakdown(128.75, 3, 20, 280) gives youReceiveUsd 100 and youReceivePkr 28000",
-    sameMoney(parts.youReceiveUsd, 100) && parts.youReceivePkr === 28000
-  );
-  report("impliedRate(27000, 100) equals 270", QR.impliedRate(27000, 100) === 270);
-  report("gapPkr(280, 100, 27000) equals 1000", QR.gapPkr(280, 100, 27000) === 1000);
-  report("gapPct(280, 100, 27000) equals 3.57", QR.gapPct(280, 100, 27000) === 3.57);
 })();
+
+function renderFormulaCheck() {
+  var resultsBody = document.getElementById("formula-results");
+  var summary = document.getElementById("formula-summary");
+  if (!resultsBody || !summary) return;
+  resultsBody.innerHTML = "";
+  var passedCount = 0;
+
+  QR_TEST_CASES.forEach(function (test) {
+    var actual;
+    var passed = false;
+    try {
+      actual = test.actual();
+      passed = qrTestValuesEqual(actual, test.expected);
+    } catch (err) {
+      actual = "error";
+    }
+    if (passed) passedCount++;
+
+    var row = document.createElement("tr");
+    [test.name, formatQrTestValue(test.expected), formatQrTestValue(actual), passed ? "PASS" : "FAIL"].forEach(function (value, index) {
+      var cell = document.createElement(index === 0 ? "th" : "td");
+      if (index === 0) cell.setAttribute("scope", "row");
+      cell.textContent = value;
+      if (index === 3) cell.className = passed ? "formula-pass" : "formula-fail";
+      row.appendChild(cell);
+    });
+    resultsBody.appendChild(row);
+  });
+
+  var allPassed = passedCount === QR_TEST_CASES.length;
+  summary.textContent = allPassed
+    ? "All " + QR_TEST_CASES.length + " tests passed"
+    : (QR_TEST_CASES.length - passedCount) + " of " + QR_TEST_CASES.length + " tests failed";
+  summary.className = "formula-summary " + (allPassed ? "formula-pass" : "formula-fail");
+}
 
 /* ============================================================
    QUOTE
