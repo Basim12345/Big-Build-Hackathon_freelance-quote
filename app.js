@@ -253,3 +253,221 @@ var QR = (function () {
     sameMoney(parts.youReceiveUsd, 100) && parts.youReceivePkr === 28000
   );
 })();
+
+/* ============================================================
+   QUOTE
+   Quote tab. Preset fees live only in QUOTE_CONFIG.
+   The form calls QR.neededUsd, QR.quoteUsd, and QR.validate.
+   ============================================================ */
+(function () {
+  // custom: true means "Other" — the withdrawal field starts empty.
+  var QUOTE_CONFIG = {
+    defaultPlatform: "upwork",
+    otherFeesUsd: 0,
+    platforms: [
+      {
+        id: "upwork",
+        label: "Upwork",
+        serviceFeePct: 10,
+        methods: [
+          { label: "Direct to local bank ($0.99)", fee: 0.99 },
+          { label: "Other (type fee)", custom: true }
+        ]
+      },
+      {
+        id: "fiverr",
+        label: "Fiverr",
+        serviceFeePct: 20,
+        methods: [
+          { label: "Payoneer to local bank ($3)", fee: 3 },
+          { label: "Revenue Card, 2 days ($1)", fee: 1 },
+          { label: "Revenue Card, 2 hours ($3)", fee: 3 },
+          { label: "PayPal ($0, may not be available in Pakistan)", fee: 0 },
+          { label: "Other (type fee)", custom: true }
+        ]
+      },
+      {
+        id: "direct",
+        label: "Direct",
+        serviceFeePct: 0,
+        methods: [
+          { label: "No platform fee", fee: 0 },
+          { label: "Other (type fee)", custom: true }
+        ]
+      }
+    ]
+  };
+
+  var form = document.getElementById("quote-form");
+  var platformGroup = document.getElementById("platform-group");
+  var methodSelect = document.getElementById("withdrawal-method");
+  var pkrInput = document.getElementById("pkr-wanted");
+  var rateInput = document.getElementById("usd-rate");
+  var serviceInput = document.getElementById("service-fee");
+  var withdrawalInput = document.getElementById("withdrawal-fee");
+  var otherInput = document.getElementById("other-fees");
+  var errorList = document.getElementById("quote-errors");
+  var resultCard = document.getElementById("quote-result");
+  var resultLine = document.getElementById("quote-line");
+
+  if (!form || !platformGroup || !methodSelect) {
+    return;
+  }
+
+  var selectedPlatformId = QUOTE_CONFIG.defaultPlatform;
+  // Errors stay hidden until the user types in a number field.
+  var formTouched = false;
+
+  function findPlatform(id) {
+    var i;
+    for (i = 0; i < QUOTE_CONFIG.platforms.length; i++) {
+      if (QUOTE_CONFIG.platforms[i].id === id) {
+        return QUOTE_CONFIG.platforms[i];
+      }
+    }
+    return QUOTE_CONFIG.platforms[0];
+  }
+
+  function selectedMethod() {
+    var platform = findPlatform(selectedPlatformId);
+    var index = Number(methodSelect.value);
+    if (!platform.methods[index]) {
+      return platform.methods[0];
+    }
+    return platform.methods[index];
+  }
+
+  // Fill the withdrawal box from the method. "Other" leaves it blank.
+  function applyWithdrawalFee(method) {
+    if (method.custom) {
+      withdrawalInput.value = "";
+    } else {
+      withdrawalInput.value = String(method.fee);
+    }
+  }
+
+  function fillMethods(platform) {
+    methodSelect.innerHTML = "";
+    platform.methods.forEach(function (method, index) {
+      var option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = method.label;
+      methodSelect.appendChild(option);
+    });
+    methodSelect.selectedIndex = 0;
+    applyWithdrawalFee(platform.methods[0]);
+  }
+
+  // Switching platform restores that platform's service fee and first method.
+  function applyPlatform(platform) {
+    selectedPlatformId = platform.id;
+    serviceInput.value = String(platform.serviceFeePct);
+    fillMethods(platform);
+
+    var buttons = platformGroup.querySelectorAll("button");
+    Array.prototype.forEach.call(buttons, function (button) {
+      var pressed = button.getAttribute("data-platform") === platform.id;
+      button.setAttribute("aria-pressed", pressed ? "true" : "false");
+    });
+  }
+
+  function buildPlatformButtons() {
+    QUOTE_CONFIG.platforms.forEach(function (platform) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "segment";
+      button.setAttribute("data-platform", platform.id);
+      button.textContent = platform.label;
+      platformGroup.appendChild(button);
+    });
+  }
+
+  // Add two dollar amounts in integer cents, then return dollars.
+  function addUsd(a, b) {
+    var cents = Math.round(Number(a) * 100) + Math.round(Number(b) * 100);
+    return cents / 100;
+  }
+
+  // Other fees uses the engine's withdrawal rules, with its own label.
+  function otherFeeErrors(value) {
+    return QR.validate({ withdrawalFee: value }).map(function (message) {
+      return message.replace("Withdrawal fee", "Other fees");
+    });
+  }
+
+  function collectErrors() {
+    var errors = QR.validate({
+      pkrWanted: pkrInput.value,
+      rate: rateInput.value,
+      serviceFeePct: serviceInput.value,
+      withdrawalFeeUsd: withdrawalInput.value
+    });
+    return errors.concat(otherFeeErrors(otherInput.value));
+  }
+
+  function renderQuote() {
+    var errors = collectErrors();
+    var showErrors = formTouched && errors.length > 0;
+
+    errorList.innerHTML = "";
+    if (showErrors) {
+      errors.forEach(function (message) {
+        var item = document.createElement("li");
+        item.textContent = message;
+        errorList.appendChild(item);
+      });
+      errorList.hidden = false;
+    } else {
+      errorList.hidden = true;
+    }
+
+    // Invalid numbers hide the quote so we never show a broken price.
+    if (errors.length > 0) {
+      resultCard.hidden = true;
+      resultLine.textContent = "";
+      return;
+    }
+
+    var netUsd = QR.neededUsd(pkrInput.value, rateInput.value);
+    var withdrawalTotal = addUsd(withdrawalInput.value, otherInput.value);
+    var quote = QR.quoteUsd(netUsd, withdrawalTotal, serviceInput.value);
+
+    resultLine.textContent = "Quote this: $" + quote.toFixed(2);
+    resultCard.hidden = false;
+  }
+
+  buildPlatformButtons();
+  otherInput.value = String(QUOTE_CONFIG.otherFeesUsd);
+  applyPlatform(findPlatform(QUOTE_CONFIG.defaultPlatform));
+
+  platformGroup.addEventListener("click", function (event) {
+    var button = event.target.closest("button");
+    if (!button || !platformGroup.contains(button)) {
+      return;
+    }
+    var nextId = button.getAttribute("data-platform");
+    if (nextId === selectedPlatformId) {
+      return;
+    }
+    applyPlatform(findPlatform(nextId));
+    renderQuote();
+  });
+
+  methodSelect.addEventListener("change", function () {
+    applyWithdrawalFee(selectedMethod());
+    renderQuote();
+  });
+
+  form.addEventListener("input", function (event) {
+    if (event.target && event.target.tagName === "INPUT") {
+      formTouched = true;
+    }
+    renderQuote();
+  });
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+  });
+
+  renderQuote();
+})();

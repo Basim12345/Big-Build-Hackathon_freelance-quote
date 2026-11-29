@@ -22,7 +22,52 @@
       <button type="button" class="tab" role="tab" id="tab-formula" aria-controls="panel-formula" aria-selected="false" tabindex="-1">Formula Check</button>
     </div>
 
-    <section class="card panel" id="panel-quote" role="tabpanel" aria-labelledby="tab-quote" tabindex="0"></section>
+    <section class="card panel" id="panel-quote" role="tabpanel" aria-labelledby="tab-quote" tabindex="0">
+      <form id="quote-form" novalidate>
+        <div class="field">
+          <label for="pkr-wanted">Rs I want to keep</label>
+          <input id="pkr-wanted" type="number" inputmode="decimal" step="any">
+        </div>
+
+        <div class="field">
+          <label for="usd-rate">My bank's USD to PKR rate</label>
+          <input id="usd-rate" type="number" inputmode="decimal" step="any" aria-describedby="rate-hint">
+          <p class="hint" id="rate-hint">Use the rate your bank gave you last time</p>
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="platform-label">Platform</span>
+          <div class="segmented" id="platform-group" role="group" aria-labelledby="platform-label"></div>
+        </div>
+
+        <div class="field">
+          <label for="withdrawal-method">Withdrawal method</label>
+          <select id="withdrawal-method"></select>
+        </div>
+
+        <div class="field">
+          <label for="service-fee">Service fee %</label>
+          <input id="service-fee" type="number" inputmode="decimal" step="any">
+        </div>
+
+        <div class="field">
+          <label for="withdrawal-fee">Withdrawal fee $</label>
+          <input id="withdrawal-fee" type="number" inputmode="decimal" step="any">
+        </div>
+
+        <div class="field">
+          <label for="other-fees">Other fees $</label>
+          <input id="other-fees" type="number" inputmode="decimal" step="any">
+        </div>
+
+        <p class="fee-note">Fees change. Check the platform.</p>
+      </form>
+
+      <ul class="quote-errors" id="quote-errors" aria-live="polite" hidden></ul>
+      <div class="quote-result" id="quote-result" aria-live="polite" hidden>
+        <p class="quote-line" id="quote-line"></p>
+      </div>
+    </section>
     <section class="card panel" id="panel-payout" role="tabpanel" aria-labelledby="tab-payout" tabindex="0" hidden></section>
     <section class="card panel" id="panel-formula" role="tabpanel" aria-labelledby="tab-formula" tabindex="0" hidden></section>
   </main>
