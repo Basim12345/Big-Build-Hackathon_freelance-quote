@@ -49,6 +49,14 @@
 var QUOTE_CONFIG = {
   defaultPlatform: "upwork",
   otherFeesUsd: 0,
+  example: {
+    platformKey: "fiverr",
+    withdrawalMethodKey: "payoneer",
+    otherFeesUsd: 0,
+    bankRate: 280,
+    inputMode: "total",
+    pkrWanted: 28000
+  },
   platforms: [
     { key: "upwork", label: "Upwork", serviceFeePct: 10, methods: [
       { key: "upwork_local_bank", label: "Direct to local bank ($0.99)", fee: 0.99 },
@@ -320,10 +328,17 @@ var QR = (function () {
   var resultLine = document.getElementById("quote-line");
   var copyButton = document.getElementById("copy-quote");
   var copyStatus = document.getElementById("copy-status");
+  var tryExampleButton = document.getElementById("try-example");
+  var recentList = document.getElementById("recent-list");
+  var recentEmpty = document.getElementById("recent-empty");
+  var clearHistoryButton = document.getElementById("clear-history");
   var breakdownCard = document.getElementById("breakdown-card");
   var warning = document.getElementById("payout-warning");
   var currentQuote = null;
   var copyTimer = null;
+  var saveTimer = null;
+  var recentQuotes = [];
+  var STORAGE_KEYS = { lastInputs: "fq_last_inputs", history: "fq_history" };
 
   if (!form || !platformGroup || !methodSelect) {
     return;
@@ -333,6 +348,18 @@ var QR = (function () {
   // Errors stay hidden until the user types in a number field.
   var formTouched = false;
   var priceMode = "total";
+
+  function safeRead(key) {
+    try { return window.localStorage.getItem(key); } catch (err) { return null; }
+  }
+
+  function safeWrite(key, value) {
+    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* Storage is optional. */ }
+  }
+
+  function safeRemove(key) {
+    try { window.localStorage.removeItem(key); } catch (err) { /* Storage is optional. */ }
+  }
 
   function findPlatform(id) {
     var i;
@@ -351,6 +378,96 @@ var QR = (function () {
       return platform.methods[0];
     }
     return platform.methods[index];
+  }
+
+  function setPriceMode(mode) {
+    priceMode = mode;
+    Array.prototype.forEach.call(priceModeButtons, function (button) {
+      var selected = button.getAttribute("data-price-mode") === mode;
+      button.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+    var hourly = mode === "hourly";
+    pkrInput.parentElement.hidden = hourly;
+    hourlyFields.hidden = !hourly;
+  }
+
+  function inputNumberOrNull(input) {
+    var value = input.value.trim();
+    if (value === "") return null;
+    var number = Number(value);
+    return isFinite(number) ? number : null;
+  }
+
+  function storeLastInputs() {
+    var method = selectedMethod();
+    safeWrite(STORAGE_KEYS.lastInputs, {
+      platform: selectedPlatformId,
+      withdrawalMethodKey: method.key,
+      serviceFeePct: inputNumberOrNull(serviceInput),
+      withdrawalFeeUsd: inputNumberOrNull(withdrawalInput),
+      otherFeesUsd: inputNumberOrNull(otherInput),
+      bankRate: inputNumberOrNull(rateInput),
+      inputMode: priceMode,
+      pkrWanted: inputNumberOrNull(pkrInput),
+      hours: inputNumberOrNull(hoursInput),
+      hourlyRate: inputNumberOrNull(hourlyRateInput)
+    });
+  }
+
+  function scheduleLastInputSave() {
+    if (saveTimer) window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(function () {
+      saveTimer = null;
+      storeLastInputs();
+    }, 400);
+  }
+
+  function storedNumber(value) {
+    return value === null || (typeof value === "number" && isFinite(value));
+  }
+
+  function restoreLastInputs() {
+    var raw = safeRead(STORAGE_KEYS.lastInputs);
+    if (!raw) return;
+    try {
+      var saved = JSON.parse(raw);
+      var expectedKeys = ["platform", "withdrawalMethodKey", "serviceFeePct", "withdrawalFeeUsd", "otherFeesUsd", "bankRate", "inputMode", "pkrWanted", "hours", "hourlyRate"];
+      if (!saved || Object.prototype.toString.call(saved) !== "[object Object]" || Object.keys(saved).length !== expectedKeys.length) return;
+      for (var i = 0; i < expectedKeys.length; i++) if (!Object.prototype.hasOwnProperty.call(saved, expectedKeys[i])) return;
+      if (saved.inputMode !== "total" && saved.inputMode !== "hourly") return;
+      if (![saved.serviceFeePct, saved.withdrawalFeeUsd, saved.otherFeesUsd, saved.bankRate, saved.pkrWanted, saved.hours, saved.hourlyRate].every(storedNumber)) return;
+      if (saved.serviceFeePct !== null && (saved.serviceFeePct < 0 || saved.serviceFeePct >= 100)) return;
+      if (saved.withdrawalFeeUsd !== null && saved.withdrawalFeeUsd < 0) return;
+      if (saved.otherFeesUsd !== null && saved.otherFeesUsd < 0) return;
+      if (saved.bankRate !== null && saved.bankRate <= 0) return;
+      if (saved.pkrWanted !== null && saved.pkrWanted <= 0) return;
+      if (saved.hours !== null && saved.hours <= 0) return;
+      if (saved.hourlyRate !== null && saved.hourlyRate <= 0) return;
+
+      var platform = null;
+      for (var p = 0; p < QUOTE_CONFIG.platforms.length; p++) {
+        if (QUOTE_CONFIG.platforms[p].key === saved.platform) platform = QUOTE_CONFIG.platforms[p];
+      }
+      if (!platform || typeof saved.withdrawalMethodKey !== "string") return;
+      var methodIndex = -1;
+      for (var m = 0; m < platform.methods.length; m++) {
+        if (platform.methods[m].key === saved.withdrawalMethodKey) methodIndex = m;
+      }
+      if (methodIndex < 0) return;
+
+      applyPlatform(platform);
+      methodSelect.selectedIndex = methodIndex;
+      serviceInput.value = saved.serviceFeePct === null ? "" : String(saved.serviceFeePct);
+      withdrawalInput.value = saved.withdrawalFeeUsd === null ? "" : String(saved.withdrawalFeeUsd);
+      otherInput.value = saved.otherFeesUsd === null ? "" : String(saved.otherFeesUsd);
+      rateInput.value = saved.bankRate === null ? "" : String(saved.bankRate);
+      pkrInput.value = saved.pkrWanted === null ? "" : String(saved.pkrWanted);
+      hoursInput.value = saved.hours === null ? "" : String(saved.hours);
+      hourlyRateInput.value = saved.hourlyRate === null ? "" : String(saved.hourlyRate);
+      setPriceMode(saved.inputMode);
+    } catch (err) {
+      // Ignore malformed saved inputs and keep the normal defaults.
+    }
   }
 
   // Fill the withdrawal box from the method. "Other" leaves it blank.
@@ -548,20 +665,103 @@ var QR = (function () {
     }
   }
 
+  function formatRecentDate(timestamp) {
+    var date = new Date(timestamp);
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var hour = date.getHours();
+    var suffix = hour >= 12 ? "pm" : "am";
+    hour = hour % 12 || 12;
+    var minute = String(date.getMinutes()).padStart(2, "0");
+    return date.getDate() + " " + months[date.getMonth()] + ", " + hour + ":" + minute + " " + suffix;
+  }
+
+  function renderRecentQuotes() {
+    recentList.innerHTML = "";
+    if (recentQuotes.length === 0) {
+      recentEmpty.hidden = false;
+      recentList.hidden = true;
+      clearHistoryButton.hidden = true;
+      return;
+    }
+    recentEmpty.hidden = true;
+    recentList.hidden = false;
+    clearHistoryButton.hidden = false;
+    recentQuotes.forEach(function (entry) {
+      var item = document.createElement("li");
+      var platform = findPlatform(entry.platform);
+      item.textContent = formatRecentDate(entry.timestamp) + ": " + platform.label + ", Rs " + entry.pkrWanted.toLocaleString() + ", $" + entry.quoteUsd.toFixed(2);
+      recentList.appendChild(item);
+    });
+  }
+
+  function loadRecentQuotes() {
+    var raw = safeRead(STORAGE_KEYS.history);
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          recentQuotes = parsed.filter(function (entry) {
+            if (!entry || Object.prototype.toString.call(entry) !== "[object Object]") return false;
+            var keys = Object.keys(entry).sort().join(",");
+            if (keys !== "platform,pkrWanted,quoteUsd,timestamp") return false;
+            return typeof entry.timestamp === "number" && isFinite(entry.timestamp) && typeof entry.platform === "string" && QUOTE_CONFIG.platforms.some(function (platform) { return platform.key === entry.platform; }) && typeof entry.pkrWanted === "number" && isFinite(entry.pkrWanted) && entry.pkrWanted > 0 && typeof entry.quoteUsd === "number" && isFinite(entry.quoteUsd) && entry.quoteUsd > 0;
+          }).sort(function (a, b) { return b.timestamp - a.timestamp; }).slice(0, 5);
+        }
+      } catch (err) {
+        recentQuotes = [];
+      }
+    }
+    renderRecentQuotes();
+  }
+
+  function recordRecentQuote() {
+    var entry = {
+      timestamp: Date.now(),
+      platform: selectedPlatformId,
+      pkrWanted: Number(wantedAmount()),
+      quoteUsd: currentQuote
+    };
+    var newest = recentQuotes[0];
+    if (newest && newest.platform === entry.platform && newest.pkrWanted === entry.pkrWanted && newest.quoteUsd === entry.quoteUsd) return;
+    recentQuotes.unshift(entry);
+    recentQuotes = recentQuotes.slice(0, 5);
+    safeWrite(STORAGE_KEYS.history, recentQuotes);
+    renderRecentQuotes();
+  }
+
+  function applyExample() {
+    var example = QUOTE_CONFIG.example;
+    var platform = findPlatform(example.platformKey);
+    var methodIndex = -1;
+    for (var i = 0; i < platform.methods.length; i++) {
+      if (platform.methods[i].key === example.withdrawalMethodKey) methodIndex = i;
+    }
+    if (methodIndex < 0) return;
+    applyPlatform(platform);
+    methodSelect.selectedIndex = methodIndex;
+    applyWithdrawalFee(platform.methods[methodIndex]);
+    serviceInput.value = String(platform.serviceFeePct);
+    otherInput.value = String(example.otherFeesUsd);
+    rateInput.value = String(example.bankRate);
+    pkrInput.value = String(example.pkrWanted);
+    hoursInput.value = "";
+    hourlyRateInput.value = "";
+    setPriceMode(example.inputMode);
+    renderQuote();
+    scheduleLastInputSave();
+  }
+
   buildPlatformButtons();
   otherInput.value = String(QUOTE_CONFIG.otherFeesUsd);
   applyPlatform(findPlatform(QUOTE_CONFIG.defaultPlatform));
+  restoreLastInputs();
+  loadRecentQuotes();
 
   Array.prototype.forEach.call(priceModeButtons, function (button) {
     button.addEventListener("click", function () {
-      priceMode = button.getAttribute("data-price-mode");
-      Array.prototype.forEach.call(priceModeButtons, function (item) {
-        item.setAttribute("aria-pressed", item === button ? "true" : "false");
-      });
-      var hourly = priceMode === "hourly";
-      pkrInput.parentElement.hidden = hourly;
-      hourlyFields.hidden = !hourly;
+      setPriceMode(button.getAttribute("data-price-mode"));
       renderQuote();
+      scheduleLastInputSave();
     });
   });
 
@@ -576,11 +776,13 @@ var QR = (function () {
     }
     applyPlatform(findPlatform(nextId));
     renderQuote();
+    scheduleLastInputSave();
   });
 
   methodSelect.addEventListener("change", function () {
     applyWithdrawalFee(selectedMethod());
     renderQuote();
+    scheduleLastInputSave();
   });
 
   form.addEventListener("input", function (event) {
@@ -588,6 +790,21 @@ var QR = (function () {
       formTouched = true;
     }
     renderQuote();
+    scheduleLastInputSave();
+  });
+
+  form.addEventListener("change", scheduleLastInputSave);
+
+  tryExampleButton.addEventListener("click", applyExample);
+
+  clearHistoryButton.addEventListener("click", function () {
+    recentQuotes = [];
+    safeRemove(STORAGE_KEYS.history);
+    renderRecentQuotes();
+  });
+
+  copyButton.addEventListener("click", function () {
+    if (currentQuote !== null) recordRecentQuote();
   });
 
   form.addEventListener("submit", function (event) {

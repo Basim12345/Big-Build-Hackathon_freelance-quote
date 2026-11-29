@@ -154,6 +154,26 @@ main,
   font-weight: 600;
 }
 
+.try-example {
+  min-height: 42px;
+  margin: 0 0 0.9rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--lavender);
+  border-radius: 0.7rem;
+  background: var(--background);
+  color: var(--charcoal);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.try-example:focus-visible,
+.clear-history:focus-visible {
+  outline: 2px solid var(--charcoal);
+  outline-offset: 2px;
+}
+
 .field label,
 .field-label {
   display: block;
@@ -316,6 +336,56 @@ main,
 .breakdown-rows dt,
 .breakdown-rows dd {
   margin: 0;
+}
+
+.recent-card {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--background);
+}
+
+.recent-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.recent-heading h2 {
+  margin: 0;
+  font-family: Manrope, "Segoe UI", system-ui, sans-serif;
+  font-size: 1rem;
+}
+
+.clear-history {
+  padding: 0.35rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--charcoal) 20%, var(--white));
+  border-radius: 0.5rem;
+  background: var(--white);
+  color: var(--charcoal);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.recent-empty {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
+
+.recent-list {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent-list li {
+  padding: 0.4rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--charcoal) 12%, var(--white));
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
 }
 
 .breakdown-rows dd {

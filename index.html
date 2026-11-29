@@ -24,6 +24,7 @@
 
     <section class="card panel" id="panel-quote" role="tabpanel" aria-labelledby="tab-quote" tabindex="0">
       <form id="quote-form" novalidate>
+        <button type="button" class="try-example" id="try-example">Try an example</button>
         <div class="field">
           <span class="field-label" id="price-mode-label">How do you want to set your target?</span>
           <div class="price-mode-toggle" role="group" aria-labelledby="price-mode-label">
@@ -99,6 +100,14 @@
           <div><dt>You receive (USD)</dt><dd id="breakdown-receive-usd"></dd></div>
           <div><dt>You receive (Rs)</dt><dd id="breakdown-receive-pkr"></dd></div>
         </dl>
+      </section>
+      <section class="recent-card" aria-labelledby="recent-title">
+        <div class="recent-heading">
+          <h2 id="recent-title">Recent quotes</h2>
+          <button type="button" class="clear-history" id="clear-history" hidden>Clear history</button>
+        </div>
+        <p class="recent-empty" id="recent-empty">No quotes yet</p>
+        <ul class="recent-list" id="recent-list" hidden></ul>
       </section>
     </section>
     <section class="card panel" id="panel-payout" role="tabpanel" aria-labelledby="tab-payout" tabindex="0" hidden>
