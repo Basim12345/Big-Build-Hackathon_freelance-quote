@@ -306,6 +306,11 @@ var QR = (function () {
   var platformGroup = document.getElementById("platform-group");
   var methodSelect = document.getElementById("withdrawal-method");
   var pkrInput = document.getElementById("pkr-wanted");
+  var hoursInput = document.getElementById("hours-worked");
+  var hourlyRateInput = document.getElementById("target-hourly-rate");
+  var hourlyFields = document.getElementById("hourly-target-fields");
+  var targetTotal = document.getElementById("target-total");
+  var priceModeButtons = document.querySelectorAll(".price-mode-option");
   var rateInput = document.getElementById("usd-rate");
   var serviceInput = document.getElementById("service-fee");
   var withdrawalInput = document.getElementById("withdrawal-fee");
@@ -327,6 +332,7 @@ var QR = (function () {
   var selectedPlatformId = QUOTE_CONFIG.defaultPlatform;
   // Errors stay hidden until the user types in a number field.
   var formTouched = false;
+  var priceMode = "total";
 
   function findPlatform(id) {
     var i;
@@ -405,6 +411,11 @@ var QR = (function () {
     });
   }
 
+  function wantedAmount() {
+    if (priceMode === "total") return pkrInput.value;
+    return Number(hoursInput.value) * Number(hourlyRateInput.value);
+  }
+
   function setBreakdown(id, text) {
     document.getElementById(id).textContent = text;
   }
@@ -451,13 +462,22 @@ var QR = (function () {
   });
 
   function collectErrors() {
-    var errors = QR.validate({
-      pkrWanted: pkrInput.value,
+    var errors = [];
+    if (priceMode === "total") {
+      errors = errors.concat(QR.validate({ pkrWanted: pkrInput.value }));
+    } else {
+      errors = errors.concat(QR.validate({ amount: hoursInput.value }).map(function (message) {
+        return message.replace("Amount", "Hours I will work");
+      }));
+      errors = errors.concat(QR.validate({ amount: hourlyRateInput.value }).map(function (message) {
+        return message.replace("Amount", "My target Rs per hour");
+      }));
+    }
+    return errors.concat(QR.validate({
       rate: rateInput.value,
       serviceFeePct: serviceInput.value,
       withdrawalFeeUsd: withdrawalInput.value
-    });
-    return errors.concat(otherFeeErrors(otherInput.value));
+    })).concat(otherFeeErrors(otherInput.value));
   }
 
   function renderQuote() {
@@ -485,10 +505,21 @@ var QR = (function () {
       breakdownCard.hidden = true;
       warning.hidden = true;
       warning.textContent = "";
+      targetTotal.hidden = true;
+      targetTotal.textContent = "";
       return;
     }
 
-    var netUsd = QR.neededUsd(pkrInput.value, rateInput.value);
+    var pkrWanted = Number(wantedAmount());
+    if (priceMode === "hourly") {
+      targetTotal.textContent = "You want to keep Rs " + pkrWanted.toLocaleString(undefined, { maximumFractionDigits: 2 }) + " in total.";
+      targetTotal.hidden = false;
+    } else {
+      targetTotal.hidden = true;
+      targetTotal.textContent = "";
+    }
+
+    var netUsd = QR.neededUsd(pkrWanted, rateInput.value);
     var withdrawalTotal = addUsd(withdrawalInput.value, otherInput.value);
     var quote = QR.quoteUsd(netUsd, withdrawalTotal, serviceInput.value);
     var parts = QR.breakdown(quote, withdrawalTotal, serviceInput.value, rateInput.value);
@@ -520,6 +551,19 @@ var QR = (function () {
   buildPlatformButtons();
   otherInput.value = String(QUOTE_CONFIG.otherFeesUsd);
   applyPlatform(findPlatform(QUOTE_CONFIG.defaultPlatform));
+
+  Array.prototype.forEach.call(priceModeButtons, function (button) {
+    button.addEventListener("click", function () {
+      priceMode = button.getAttribute("data-price-mode");
+      Array.prototype.forEach.call(priceModeButtons, function (item) {
+        item.setAttribute("aria-pressed", item === button ? "true" : "false");
+      });
+      var hourly = priceMode === "hourly";
+      pkrInput.parentElement.hidden = hourly;
+      hourlyFields.hidden = !hourly;
+      renderQuote();
+    });
+  });
 
   platformGroup.addEventListener("click", function (event) {
     var button = event.target.closest("button");

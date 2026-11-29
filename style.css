@@ -114,6 +114,46 @@ main,
   margin-top: 0.85rem;
 }
 
+.price-mode-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.price-mode-option {
+  min-height: 44px;
+  min-width: 0;
+  padding: 0.5rem 0.35rem;
+  border: 2px solid var(--lavender);
+  border-radius: 0.75rem;
+  background: var(--white);
+  color: var(--charcoal);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.price-mode-option[aria-pressed="true"] {
+  background: var(--lavender);
+  color: var(--white);
+}
+
+.price-mode-option:focus-visible {
+  outline: 2px solid var(--charcoal);
+  outline-offset: 2px;
+}
+
+.hourly-rate-field {
+  margin-top: 0.85rem;
+}
+
+.target-total {
+  margin: 0.5rem 0 0;
+  font-weight: 600;
+}
+
 .field label,
 .field-label {
   display: block;

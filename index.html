@@ -25,9 +25,27 @@
     <section class="card panel" id="panel-quote" role="tabpanel" aria-labelledby="tab-quote" tabindex="0">
       <form id="quote-form" novalidate>
         <div class="field">
+          <span class="field-label" id="price-mode-label">How do you want to set your target?</span>
+          <div class="price-mode-toggle" role="group" aria-labelledby="price-mode-label">
+            <button type="button" class="price-mode-option" data-price-mode="total" aria-pressed="true">Total Rs</button>
+            <button type="button" class="price-mode-option" data-price-mode="hourly" aria-pressed="false">Hours x Rs per hour</button>
+          </div>
+        </div>
+
+        <div class="field">
           <label for="pkr-wanted">Rs I want to keep</label>
           <input id="pkr-wanted" type="number" inputmode="decimal" step="any">
         </div>
+
+        <div class="field" id="hourly-target-fields" hidden>
+          <label for="hours-worked">Hours I will work</label>
+          <input id="hours-worked" type="number" inputmode="decimal" step="any">
+          <div class="field hourly-rate-field">
+            <label for="target-hourly-rate">My target Rs per hour</label>
+            <input id="target-hourly-rate" type="number" inputmode="decimal" step="any">
+          </div>
+        </div>
+        <p class="target-total" id="target-total" aria-live="polite" hidden></p>
 
         <div class="field">
           <label for="usd-rate">My bank's USD to PKR rate</label>
