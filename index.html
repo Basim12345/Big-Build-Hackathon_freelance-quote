@@ -83,7 +83,36 @@
         </dl>
       </section>
     </section>
-    <section class="card panel" id="panel-payout" role="tabpanel" aria-labelledby="tab-payout" tabindex="0" hidden></section>
+    <section class="card panel" id="panel-payout" role="tabpanel" aria-labelledby="tab-payout" tabindex="0" hidden>
+      <form id="payout-form" novalidate>
+        <div class="field">
+          <span class="field-label" id="payout-platform-label">Platform</span>
+          <div class="segmented" id="payout-platform-group" role="group" aria-labelledby="payout-platform-label"></div>
+        </div>
+        <div class="field">
+          <label for="payout-method">Withdrawal method</label>
+          <select id="payout-method"></select>
+        </div>
+        <div class="field">
+          <label for="usd-withdrew">USD I withdrew</label>
+          <input id="usd-withdrew" type="number" inputmode="decimal" step="any">
+        </div>
+        <div class="field">
+          <label for="pkr-received">Rs that reached my bank</label>
+          <input id="pkr-received" type="number" inputmode="decimal" step="any">
+        </div>
+        <div class="field">
+          <label for="expected-rate">The rate I expected (optional)</label>
+          <input id="expected-rate" type="number" inputmode="decimal" step="any">
+        </div>
+      </form>
+      <ul class="quote-errors" id="payout-errors" aria-live="polite" hidden></ul>
+      <div class="payout-result" id="payout-result" aria-live="polite" hidden>
+        <p class="payout-rate" id="payout-rate"></p>
+        <p class="payout-gap" id="payout-gap" hidden></p>
+        <p class="payout-gap-note" id="payout-gap-note" hidden>This gap includes the bank's rate spread and any bank fees.</p>
+      </div>
+    </section>
     <section class="card panel" id="panel-formula" role="tabpanel" aria-labelledby="tab-formula" tabindex="0" hidden></section>
   </main>
 

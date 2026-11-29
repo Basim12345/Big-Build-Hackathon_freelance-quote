@@ -45,6 +45,29 @@
   });
 })();
 
+// Shared platform and withdrawal presets, including stable storage keys.
+var QUOTE_CONFIG = {
+  defaultPlatform: "upwork",
+  otherFeesUsd: 0,
+  platforms: [
+    { key: "upwork", label: "Upwork", serviceFeePct: 10, methods: [
+      { key: "upwork_local_bank", label: "Direct to local bank ($0.99)", fee: 0.99 },
+      { key: "other", label: "Other (type fee)", custom: true }
+    ] },
+    { key: "fiverr", label: "Fiverr", serviceFeePct: 20, methods: [
+      { key: "payoneer", label: "Payoneer to local bank ($3)", fee: 3 },
+      { key: "revenue_card_2d", label: "Revenue Card, 2 days ($1)", fee: 1 },
+      { key: "revenue_card_2h", label: "Revenue Card, 2 hours ($3)", fee: 3 },
+      { key: "paypal", label: "PayPal ($0, may not be available in Pakistan)", fee: 0 },
+      { key: "other", label: "Other (type fee)", custom: true }
+    ] },
+    { key: "direct", label: "Direct", serviceFeePct: 0, methods: [
+      { key: "direct_none", label: "No platform fee", fee: 0 },
+      { key: "other", label: "Other (type fee)", custom: true }
+    ] }
+  ]
+};
+
 /* ============================================================
    ENGINE
    Pure quote math only. No DOM access in this section.
@@ -108,6 +131,19 @@ var QR = (function () {
     var feeCents = toCents(withdrawalFeeUsd);
     var payoutCents = Math.round((feeCents * 100) / Number(maxPct));
     return fromCents(payoutCents);
+  }
+
+  function impliedRate(pkrReceived, usdWithdrawn) {
+    return Number(pkrReceived) / Number(usdWithdrawn);
+  }
+
+  function gapPkr(expectedRate, usdWithdrawn, pkrReceived) {
+    return Number(expectedRate) * Number(usdWithdrawn) - Number(pkrReceived);
+  }
+
+  function gapPct(expectedRate, usdWithdrawn, pkrReceived) {
+    var expectedPkr = Number(expectedRate) * Number(usdWithdrawn);
+    return Math.round((gapPkr(expectedRate, usdWithdrawn, pkrReceived) / expectedPkr) * 10000) / 100;
   }
 
   // Known fields. Anything else is still checked for empty / non-numeric values.
@@ -199,6 +235,9 @@ var QR = (function () {
     breakdown: breakdown,
     flatFeePercentOfPayout: flatFeePercentOfPayout,
     breakEvenPayout: breakEvenPayout,
+    impliedRate: impliedRate,
+    gapPkr: gapPkr,
+    gapPct: gapPct,
     validate: validate
   };
 })();
@@ -252,6 +291,9 @@ var QR = (function () {
     "breakdown(128.75, 3, 20, 280) gives youReceiveUsd 100 and youReceivePkr 28000",
     sameMoney(parts.youReceiveUsd, 100) && parts.youReceivePkr === 28000
   );
+  report("impliedRate(27000, 100) equals 270", QR.impliedRate(27000, 100) === 270);
+  report("gapPkr(280, 100, 27000) equals 1000", QR.gapPkr(280, 100, 27000) === 1000);
+  report("gapPct(280, 100, 27000) equals 3.57", QR.gapPct(280, 100, 27000) === 3.57);
 })();
 
 /* ============================================================
@@ -260,44 +302,6 @@ var QR = (function () {
    The form calls QR.neededUsd, QR.quoteUsd, and QR.validate.
    ============================================================ */
 (function () {
-  // custom: true means "Other" — the withdrawal field starts empty.
-  var QUOTE_CONFIG = {
-    defaultPlatform: "upwork",
-    otherFeesUsd: 0,
-    platforms: [
-      {
-        id: "upwork",
-        label: "Upwork",
-        serviceFeePct: 10,
-        methods: [
-          { label: "Direct to local bank ($0.99)", fee: 0.99 },
-          { label: "Other (type fee)", custom: true }
-        ]
-      },
-      {
-        id: "fiverr",
-        label: "Fiverr",
-        serviceFeePct: 20,
-        methods: [
-          { label: "Payoneer to local bank ($3)", fee: 3 },
-          { label: "Revenue Card, 2 days ($1)", fee: 1 },
-          { label: "Revenue Card, 2 hours ($3)", fee: 3 },
-          { label: "PayPal ($0, may not be available in Pakistan)", fee: 0 },
-          { label: "Other (type fee)", custom: true }
-        ]
-      },
-      {
-        id: "direct",
-        label: "Direct",
-        serviceFeePct: 0,
-        methods: [
-          { label: "No platform fee", fee: 0 },
-          { label: "Other (type fee)", custom: true }
-        ]
-      }
-    ]
-  };
-
   var form = document.getElementById("quote-form");
   var platformGroup = document.getElementById("platform-group");
   var methodSelect = document.getElementById("withdrawal-method");
@@ -327,7 +331,7 @@ var QR = (function () {
   function findPlatform(id) {
     var i;
     for (i = 0; i < QUOTE_CONFIG.platforms.length; i++) {
-      if (QUOTE_CONFIG.platforms[i].id === id) {
+      if (QUOTE_CONFIG.platforms[i].key === id) {
         return QUOTE_CONFIG.platforms[i];
       }
     }
@@ -366,13 +370,13 @@ var QR = (function () {
 
   // Switching platform restores that platform's service fee and first method.
   function applyPlatform(platform) {
-    selectedPlatformId = platform.id;
+    selectedPlatformId = platform.key;
     serviceInput.value = String(platform.serviceFeePct);
     fillMethods(platform);
 
     var buttons = platformGroup.querySelectorAll("button");
     Array.prototype.forEach.call(buttons, function (button) {
-      var pressed = button.getAttribute("data-platform") === platform.id;
+      var pressed = button.getAttribute("data-platform") === platform.key;
       button.setAttribute("aria-pressed", pressed ? "true" : "false");
     });
   }
@@ -382,7 +386,7 @@ var QR = (function () {
       var button = document.createElement("button");
       button.type = "button";
       button.className = "segment";
-      button.setAttribute("data-platform", platform.id);
+      button.setAttribute("data-platform", platform.key);
       button.textContent = platform.label;
       platformGroup.appendChild(button);
     });
@@ -547,4 +551,127 @@ var QR = (function () {
   });
 
   renderQuote();
+})();
+
+/* ============================================================
+   PAYOUT CHECK
+   Uses the shared QUOTE_CONFIG presets and pure QR calculations.
+   ============================================================ */
+(function () {
+  var form = document.getElementById("payout-form");
+  var platformGroup = document.getElementById("payout-platform-group");
+  var methodSelect = document.getElementById("payout-method");
+  var usdInput = document.getElementById("usd-withdrew");
+  var pkrInput = document.getElementById("pkr-received");
+  var expectedInput = document.getElementById("expected-rate");
+  var errorList = document.getElementById("payout-errors");
+  var resultCard = document.getElementById("payout-result");
+  var rateLine = document.getElementById("payout-rate");
+  var gapLine = document.getElementById("payout-gap");
+  var gapNote = document.getElementById("payout-gap-note");
+  if (!form || !platformGroup || !methodSelect) return;
+
+  var selectedPlatformKey = QUOTE_CONFIG.defaultPlatform;
+  var touched = false;
+
+  function findPlatform(key) {
+    for (var i = 0; i < QUOTE_CONFIG.platforms.length; i++) {
+      if (QUOTE_CONFIG.platforms[i].key === key) return QUOTE_CONFIG.platforms[i];
+    }
+    return QUOTE_CONFIG.platforms[0];
+  }
+
+  function populateMethods(platform) {
+    methodSelect.innerHTML = "";
+    platform.methods.forEach(function (method) {
+      var option = document.createElement("option");
+      option.value = method.key;
+      option.textContent = method.label;
+      methodSelect.appendChild(option);
+    });
+  }
+
+  QUOTE_CONFIG.platforms.forEach(function (platform) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "segment";
+    button.setAttribute("data-platform", platform.key);
+    button.setAttribute("aria-pressed", platform.key === selectedPlatformKey ? "true" : "false");
+    button.textContent = platform.label;
+    platformGroup.appendChild(button);
+  });
+  populateMethods(findPlatform(selectedPlatformKey));
+
+  function render() {
+    var usd = Number(usdInput.value);
+    var pkr = Number(pkrInput.value);
+    var expectedText = expectedInput.value.trim();
+    var expected = expectedText === "" ? null : Number(expectedText);
+    var errors = [];
+
+    if (usdInput.value.trim() === "" || !isFinite(usd) || usd <= 0) errors.push("Enter a USD amount greater than zero.");
+    else if (usd > 100000) errors.push("USD withdrawn must be 100,000 or less.");
+    if (pkrInput.value.trim() === "" || !isFinite(pkr) || pkr <= 0) errors.push("Enter an amount received greater than zero.");
+    if (expected !== null && (!isFinite(expected) || expected <= 0)) errors.push("Enter an expected rate greater than zero, or leave it empty.");
+    if (expected !== null && isFinite(expected) && expected > 0 && (expected < 100 || expected > 1000)) errors.push("Expected rate must be between 100 and 1000.");
+
+    var implied = errors.length === 0 ? QR.impliedRate(pkr, usd) : NaN;
+    if (errors.length === 0 && (implied < 100 || implied > 1000)) errors.push("Please check your numbers.");
+
+    errorList.innerHTML = "";
+    if (touched && errors.length) {
+      errors.forEach(function (message) {
+        var item = document.createElement("li");
+        item.textContent = message;
+        errorList.appendChild(item);
+      });
+      errorList.hidden = false;
+    } else {
+      errorList.hidden = true;
+    }
+
+    if (errors.length) {
+      resultCard.hidden = true;
+      return;
+    }
+
+    rateLine.textContent = "Implied rate: " + implied.toFixed(2);
+    if (expected === null) {
+      gapLine.textContent = "";
+      gapLine.hidden = true;
+      gapNote.hidden = true;
+    } else {
+      var gap = QR.gapPkr(expected, usd, pkr);
+      var pct = QR.gapPct(expected, usd, pkr);
+      if (gap > 0) {
+        gapLine.textContent = "You received Rs " + Math.abs(gap).toLocaleString(undefined, { maximumFractionDigits: 2 }) + " less than expected (" + pct.toFixed(2) + "%)";
+      } else if (gap < 0) {
+        gapLine.textContent = "You received Rs " + Math.abs(gap).toLocaleString(undefined, { maximumFractionDigits: 2 }) + " more than expected (" + Math.abs(pct).toFixed(2) + "%)";
+      } else {
+        gapLine.textContent = "Exactly as expected";
+      }
+      gapLine.hidden = false;
+      gapNote.hidden = false;
+    }
+    resultCard.hidden = false;
+  }
+
+  platformGroup.addEventListener("click", function (event) {
+    var button = event.target.closest("button");
+    if (!button || !platformGroup.contains(button)) return;
+    selectedPlatformKey = button.getAttribute("data-platform");
+    Array.prototype.forEach.call(platformGroup.querySelectorAll("button"), function (item) {
+      item.setAttribute("aria-pressed", item === button ? "true" : "false");
+    });
+    populateMethods(findPlatform(selectedPlatformKey));
+    render();
+  });
+
+  form.addEventListener("input", function () {
+    touched = true;
+    render();
+  });
+  methodSelect.addEventListener("change", render);
+  form.addEventListener("submit", function (event) { event.preventDefault(); });
+  render();
 })();

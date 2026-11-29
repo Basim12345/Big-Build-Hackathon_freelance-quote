@@ -291,3 +291,29 @@ main,
   color: var(--amber);
   font-weight: 600;
 }
+
+.payout-result {
+  margin-top: 1rem;
+  padding: 1.25rem 1rem;
+  border-radius: 1rem;
+  background: var(--background);
+}
+
+.payout-rate {
+  margin: 0;
+  font-family: Manrope, "Segoe UI", system-ui, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.payout-gap {
+  margin: 0.75rem 0 0;
+  font-weight: 600;
+}
+
+.payout-gap-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+}
