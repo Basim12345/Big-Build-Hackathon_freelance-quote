@@ -309,6 +309,12 @@ var QR = (function () {
   var errorList = document.getElementById("quote-errors");
   var resultCard = document.getElementById("quote-result");
   var resultLine = document.getElementById("quote-line");
+  var copyButton = document.getElementById("copy-quote");
+  var copyStatus = document.getElementById("copy-status");
+  var breakdownCard = document.getElementById("breakdown-card");
+  var warning = document.getElementById("payout-warning");
+  var currentQuote = null;
+  var copyTimer = null;
 
   if (!form || !platformGroup || !methodSelect) {
     return;
@@ -395,6 +401,51 @@ var QR = (function () {
     });
   }
 
+  function setBreakdown(id, text) {
+    document.getElementById(id).textContent = text;
+  }
+
+  function copyWithTextarea(text) {
+    var textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.left = "-9999px";
+    document.body.appendChild(textarea);
+    textarea.select();
+    var copied = false;
+    try { copied = document.execCommand("copy"); } catch (err) { copied = false; }
+    document.body.removeChild(textarea);
+    return copied;
+  }
+
+  function showCopied() {
+    copyStatus.textContent = "Copied";
+    copyStatus.classList.add("copied");
+    if (copyTimer) window.clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(function () {
+      copyStatus.textContent = "";
+      copyStatus.classList.remove("copied");
+      copyTimer = null;
+    }, 2000);
+  }
+
+  copyButton.addEventListener("click", function () {
+    if (currentQuote === null) return;
+    var text = "Hi, my price for this project is $" + currentQuote.toFixed(2) + ".";
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        navigator.clipboard.writeText(text).then(showCopied, function () {
+          if (copyWithTextarea(text)) showCopied();
+        });
+      } catch (err) {
+        if (copyWithTextarea(text)) showCopied();
+      }
+    } else if (copyWithTextarea(text)) {
+      showCopied();
+    }
+  });
+
   function collectErrors() {
     var errors = QR.validate({
       pkrWanted: pkrInput.value,
@@ -425,15 +476,41 @@ var QR = (function () {
     if (errors.length > 0) {
       resultCard.hidden = true;
       resultLine.textContent = "";
+      currentQuote = null;
+      copyButton.disabled = true;
+      breakdownCard.hidden = true;
+      warning.hidden = true;
+      warning.textContent = "";
       return;
     }
 
     var netUsd = QR.neededUsd(pkrInput.value, rateInput.value);
     var withdrawalTotal = addUsd(withdrawalInput.value, otherInput.value);
     var quote = QR.quoteUsd(netUsd, withdrawalTotal, serviceInput.value);
+    var parts = QR.breakdown(quote, withdrawalTotal, serviceInput.value, rateInput.value);
 
     resultLine.textContent = "Quote this: $" + quote.toFixed(2);
     resultCard.hidden = false;
+    currentQuote = quote;
+    copyButton.disabled = false;
+
+    setBreakdown("breakdown-client", "$" + parts.clientPays.toFixed(2));
+    setBreakdown("breakdown-platform-usd", "$" + parts.platformFee.toFixed(2));
+    setBreakdown("breakdown-platform-pkr", "Rs " + Math.round(parts.platformFee * Number(rateInput.value)).toLocaleString());
+    setBreakdown("breakdown-withdrawal-usd", "$" + parts.withdrawalFee.toFixed(2));
+    setBreakdown("breakdown-withdrawal-pkr", "Rs " + Math.round(parts.withdrawalFee * Number(rateInput.value)).toLocaleString());
+    setBreakdown("breakdown-receive-usd", "$" + parts.youReceiveUsd.toFixed(2));
+    setBreakdown("breakdown-receive-pkr", "Rs " + parts.youReceivePkr.toLocaleString());
+    breakdownCard.hidden = false;
+
+    var pct = QR.flatFeePercentOfPayout(parts.afterPlatform, withdrawalTotal);
+    if (withdrawalTotal > 0 && pct > 5) {
+      warning.textContent = "This flat fee takes " + pct.toFixed(2) + "% of this payout. Withdraw $" + QR.breakEvenPayout(withdrawalTotal).toFixed(2) + " or more to keep it under 5%.";
+      warning.hidden = false;
+    } else {
+      warning.textContent = "";
+      warning.hidden = true;
+    }
   }
 
   buildPlatformButtons();

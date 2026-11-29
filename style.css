@@ -5,6 +5,8 @@
   --background: #F5F3FA;
   --white: #FFFFFF;
   --success: #32A88A;
+  --amber: #A85F00;
+  --amber-background: #FFF3D8;
 }
 
 *,
@@ -210,4 +212,82 @@ main,
   font-weight: 700;
   line-height: 1.25;
   overflow-wrap: anywhere;
+}
+
+.copy-quote {
+  min-height: 44px;
+  margin-top: 0.75rem;
+  padding: 0.55rem 1rem;
+  border: 2px solid var(--lavender);
+  border-radius: 0.75rem;
+  background: var(--white);
+  color: var(--charcoal);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.copy-quote:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.copy-quote:focus-visible {
+  outline: 2px solid var(--charcoal);
+  outline-offset: 2px;
+}
+
+.copy-status {
+  min-height: 1.5rem;
+  margin: 0.25rem 0 0;
+  font-weight: 600;
+}
+
+.copy-status.copied {
+  color: var(--success);
+}
+
+.breakdown-card {
+  margin-top: 0.75rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--charcoal) 12%, var(--white));
+  border-radius: 1rem;
+  background: var(--white);
+}
+
+.breakdown-card h2 {
+  margin: 0 0 0.5rem;
+  font-family: Manrope, "Segoe UI", system-ui, sans-serif;
+  font-size: 1.125rem;
+}
+
+.breakdown-rows {
+  margin: 0;
+}
+
+.breakdown-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--charcoal) 10%, var(--white));
+}
+
+.breakdown-rows dt,
+.breakdown-rows dd {
+  margin: 0;
+}
+
+.breakdown-rows dd {
+  font-weight: 600;
+  text-align: right;
+}
+
+.payout-warning {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--amber-background);
+  color: var(--amber);
+  font-weight: 600;
 }

@@ -67,6 +67,21 @@
       <div class="quote-result" id="quote-result" aria-live="polite" hidden>
         <p class="quote-line" id="quote-line"></p>
       </div>
+      <button type="button" class="copy-quote" id="copy-quote" disabled>Copy quote</button>
+      <p class="copy-status" id="copy-status" aria-live="polite"></p>
+      <div class="payout-warning" id="payout-warning" role="status" hidden></div>
+      <section class="breakdown-card" id="breakdown-card" aria-labelledby="breakdown-title" hidden>
+        <h2 id="breakdown-title">What you keep</h2>
+        <dl class="breakdown-rows">
+          <div><dt>Client pays (USD)</dt><dd id="breakdown-client"></dd></div>
+          <div><dt>Platform fee (USD)</dt><dd id="breakdown-platform-usd"></dd></div>
+          <div><dt>Platform fee (Rs)</dt><dd id="breakdown-platform-pkr"></dd></div>
+          <div><dt>Withdrawal fee (USD)</dt><dd id="breakdown-withdrawal-usd"></dd></div>
+          <div><dt>Withdrawal fee (Rs)</dt><dd id="breakdown-withdrawal-pkr"></dd></div>
+          <div><dt>You receive (USD)</dt><dd id="breakdown-receive-usd"></dd></div>
+          <div><dt>You receive (Rs)</dt><dd id="breakdown-receive-pkr"></dd></div>
+        </dl>
+      </section>
     </section>
     <section class="card panel" id="panel-payout" role="tabpanel" aria-labelledby="tab-payout" tabindex="0" hidden></section>
     <section class="card panel" id="panel-formula" role="tabpanel" aria-labelledby="tab-formula" tabindex="0" hidden></section>
