@@ -138,6 +138,18 @@
         <p class="payout-rate" id="payout-rate"></p>
         <p class="payout-gap" id="payout-gap" hidden></p>
         <p class="payout-gap-note" id="payout-gap-note" hidden>This gap includes the bank's rate spread and any bank fees.</p>
+        <div class="payout-save-controls">
+          <label class="anonymous-consent" for="share-payout-check">
+            <input id="share-payout-check" type="checkbox" checked>
+            <span>Share my numbers anonymously (no name, no contact)</span>
+          </label>
+          <button type="button" class="save-payout-check" id="save-payout-check">Save this check</button>
+          <p class="payout-save-message" id="payout-save-message" aria-live="polite" hidden></p>
+        </div>
+      </div>
+      <div class="payout-stats" id="payout-stats" aria-live="polite" hidden>
+        <p id="payout-stats-text"></p>
+        <p class="payout-small-sample" id="payout-small-sample" hidden>Based on a small number of checks.</p>
       </div>
     </section>
     <section class="card panel formula-panel" id="panel-formula" role="tabpanel" aria-labelledby="tab-formula" tabindex="0" hidden>
@@ -163,6 +175,7 @@
     <p>Fees change. Check the platform. Anonymous, numbers only.</p>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -428,6 +428,72 @@ main,
   font-size: 0.8125rem;
 }
 
+.payout-save-controls {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid color-mix(in srgb, var(--charcoal) 12%, var(--white));
+}
+
+.anonymous-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.8125rem;
+}
+
+.anonymous-consent input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0.2rem 0 0;
+  accent-color: var(--success);
+  flex: 0 0 auto;
+}
+
+.save-payout-check {
+  min-height: 42px;
+  margin-top: 0.75rem;
+  padding: 0.45rem 0.85rem;
+  border: 2px solid var(--lavender);
+  border-radius: 0.7rem;
+  background: var(--white);
+  color: var(--charcoal);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.save-payout-check:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.save-payout-check:focus-visible {
+  outline: 2px solid var(--charcoal);
+  outline-offset: 2px;
+}
+
+.payout-save-message {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+}
+
+.payout-stats {
+  margin-top: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--background);
+}
+
+.payout-stats p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.payout-stats .payout-small-sample {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+}
+
 .formula-summary {
   margin: 0 0 0.85rem;
   font-weight: 700;

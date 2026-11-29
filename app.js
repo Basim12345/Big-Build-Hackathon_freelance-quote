@@ -1,3 +1,15 @@
+const SUPABASE_URL = "https://grpfihwhngdjbxcmmdid.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_CR3n4FO9qbUH9NmUyHMj7Q_hFjqvqiB";
+var supabaseClient = null;
+var loadPayoutStatsOnOpen = null;
+try {
+  if (window.supabase && typeof window.supabase.createClient === "function") {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+} catch (err) {
+  supabaseClient = null;
+}
+
 // Show one tab panel at a time. Quote is selected in the HTML by default.
 (function () {
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
@@ -15,6 +27,9 @@
     });
     if (nextTab.id === "tab-formula" && typeof renderFormulaCheck === "function") {
       renderFormulaCheck();
+    }
+    if (nextTab.id === "tab-payout" && typeof loadPayoutStatsOnOpen === "function") {
+      loadPayoutStatsOnOpen();
     }
   }
 
@@ -883,10 +898,17 @@ function renderFormulaCheck() {
   var rateLine = document.getElementById("payout-rate");
   var gapLine = document.getElementById("payout-gap");
   var gapNote = document.getElementById("payout-gap-note");
+  var saveButton = document.getElementById("save-payout-check");
+  var shareCheckbox = document.getElementById("share-payout-check");
+  var saveMessage = document.getElementById("payout-save-message");
+  var statsCard = document.getElementById("payout-stats");
+  var statsText = document.getElementById("payout-stats-text");
+  var smallSample = document.getElementById("payout-small-sample");
   if (!form || !platformGroup || !methodSelect) return;
 
   var selectedPlatformKey = QUOTE_CONFIG.defaultPlatform;
   var touched = false;
+  var validPayout = null;
 
   function findPlatform(key) {
     for (var i = 0; i < QUOTE_CONFIG.platforms.length; i++) {
@@ -905,6 +927,104 @@ function renderFormulaCheck() {
     });
   }
 
+  function hideStats() {
+    statsCard.hidden = true;
+    statsText.textContent = "";
+    smallSample.hidden = true;
+  }
+
+  function numericStat(value) {
+    if (typeof value === "number" && isFinite(value)) return value;
+    if (typeof value === "string" && value.trim() !== "" && isFinite(Number(value))) return Number(value);
+    return null;
+  }
+
+  function renderStats(data) {
+    var stats = Array.isArray(data) ? data[0] : data;
+    if (!stats || typeof stats !== "object") {
+      hideStats();
+      return;
+    }
+    var checks = numericStat(stats.checks);
+    var averageRate = numericStat(stats.avg_rate);
+    if (averageRate === null) averageRate = numericStat(stats.average_rate);
+    if (checks === null || checks < 1 || averageRate === null || averageRate <= 0) {
+      hideStats();
+      return;
+    }
+    var message = "From " + checks.toLocaleString() + " checks by users of this app: average rate Rs " + averageRate.toFixed(2);
+    var gapValue = stats.avg_gap_pct;
+    if (gapValue !== null && gapValue !== undefined) {
+      var averageGap = numericStat(gapValue);
+      if (averageGap === null) {
+        hideStats();
+        return;
+      }
+      message += ", average gap " + averageGap.toFixed(2) + "%";
+    }
+    message += ".";
+    statsText.textContent = message;
+    smallSample.hidden = checks >= 30;
+    statsCard.hidden = false;
+  }
+
+  async function requestPayoutStats() {
+    if (!supabaseClient) throw new Error("Supabase unavailable");
+    try {
+      var response = await supabaseClient.rpc("get_payout_stats");
+      if (response.error) throw response.error;
+      renderStats(response.data);
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  async function loadPayoutStats() {
+    hideStats();
+    try {
+      await requestPayoutStats();
+    } catch (err) {
+      hideStats();
+    }
+  }
+
+  function savePendingCheck(row) {
+    try {
+      var key = "fq_pending_checks";
+      var pending = [];
+      var raw = window.localStorage.getItem(key);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) pending = parsed;
+      }
+      pending.push(row);
+      window.localStorage.setItem(key, JSON.stringify(pending));
+      return true;
+    } catch (err) {
+      // Keep the calculator usable when local storage is unavailable too.
+      return false;
+    }
+  }
+
+  async function submitPayoutCheck(row) {
+    saveMessage.hidden = true;
+    saveMessage.textContent = "";
+    hideStats();
+    try {
+      if (!supabaseClient) throw new Error("Supabase unavailable");
+      var insertResponse = await supabaseClient.from("payout_checks").insert(row);
+      if (insertResponse.error) throw insertResponse.error;
+      await requestPayoutStats();
+    } catch (err) {
+      var savedLocally = savePendingCheck(row);
+      hideStats();
+      saveMessage.textContent = savedLocally ? "Saved on this device only." : "Couldn't reach the server. Try again when you're online.";
+      saveMessage.hidden = false;
+    }
+  }
+
+  loadPayoutStatsOnOpen = loadPayoutStats;
+
   QUOTE_CONFIG.platforms.forEach(function (platform) {
     var button = document.createElement("button");
     button.type = "button";
@@ -917,6 +1037,7 @@ function renderFormulaCheck() {
   populateMethods(findPlatform(selectedPlatformKey));
 
   function render() {
+    validPayout = null;
     var usd = Number(usdInput.value);
     var pkr = Number(pkrInput.value);
     var expectedText = expectedInput.value.trim();
@@ -968,6 +1089,14 @@ function renderFormulaCheck() {
       gapNote.hidden = false;
     }
     resultCard.hidden = false;
+    validPayout = {
+      platform: selectedPlatformKey,
+      withdrawal_method: methodSelect.value,
+      usd_expected: usd,
+      pkr_received: pkr,
+      implied_rate: Number(implied.toFixed(2)),
+      expected_rate: expected
+    };
   }
 
   platformGroup.addEventListener("click", function (event) {
@@ -987,5 +1116,19 @@ function renderFormulaCheck() {
   });
   methodSelect.addEventListener("change", render);
   form.addEventListener("submit", function (event) { event.preventDefault(); });
+  saveButton.addEventListener("click", function () {
+    if (saveButton.disabled) return;
+    saveButton.disabled = true;
+    window.setTimeout(function () { saveButton.disabled = false; }, 3000);
+    if (!shareCheckbox.checked || !validPayout || resultCard.hidden) return;
+    submitPayoutCheck({
+      platform: validPayout.platform,
+      withdrawal_method: validPayout.withdrawal_method,
+      usd_expected: validPayout.usd_expected,
+      pkr_received: validPayout.pkr_received,
+      implied_rate: validPayout.implied_rate,
+      expected_rate: validPayout.expected_rate
+    });
+  });
   render();
 })();
