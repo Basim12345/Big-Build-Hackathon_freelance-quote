@@ -1,0 +1,15 @@
+---
+description: Project rules
+alwaysApply: true
+---
+You are helping me build "FreelanceQuote", a mobile-first fee calculator for Pakistani student freelancers (Upwork, Fiverr, direct clients). Rules for ALL work:
+- Stack: plain HTML, CSS, vanilla JavaScript. Exactly 3 files: index.html, style.css, app.js. No frameworks, no build tools, no npm.
+- Runs fully in the browser. No login. Hosted as a static site.
+- Colors as CSS variables on :root: Charcoal #20202B (text/headers), Lavender #8875E8 (primary/buttons), Background #F5F3FA, White #FFFFFF (cards), Success #32A88A.
+- Fonts: Manrope for headings and branding, Inter for body text (Google Fonts, with system-font fallbacks).
+- Mobile first (design for 360px width), tap targets at least 44px, readable contrast.
+- Never put secrets in code. Only a Supabase publishable/anon key may appear, never a service_role key.
+- Never invent data. No fake statistics or fake users anywhere.
+- Money math: do all USD math in integer cents. Round the final quote to the nearest cent.
+- Keep code simple and commented. Explain what you changed after each step.
+- Do not add features I did not ask for.
