@@ -33,6 +33,17 @@
     </div>
 
     <section class="card panel" id="panel-quote" role="tabpanel" aria-labelledby="tab-quote" tabindex="0">
+      <section class="howto-strip" aria-labelledby="howto-title">
+        <div class="howto-heading">
+          <h2 id="howto-title" data-i18n="howto.title">How it works</h2>
+          <button type="button" id="howto-toggle" aria-expanded="true" aria-controls="howto-steps" data-i18n="howto.hide">Hide</button>
+        </div>
+        <div class="howto-steps" id="howto-steps">
+          <div class="howto-step" data-i18n="howto.step1">1. Type the Rs you want to keep</div>
+          <div class="howto-step" data-i18n="howto.step2">2. Pick your platform and bank rate</div>
+          <div class="howto-step" data-i18n="howto.step3">3. Copy the price to quote</div>
+        </div>
+      </section>
       <form id="quote-form" novalidate>
         <button type="button" class="try-example" id="try-example" data-i18n="quote.tryExample">Try an example</button>
         <div class="field">

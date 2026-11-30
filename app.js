@@ -21,6 +21,12 @@ var TRANSLATIONS = {
     "tabs.quote": "Quote",
     "tabs.payout": "Payout Check",
     "tabs.formula": "Formula Check",
+    "howto.title": "How it works",
+    "howto.step1": "1. Type the Rs you want to keep",
+    "howto.step2": "2. Pick your platform and bank rate",
+    "howto.step3": "3. Copy the price to quote",
+    "howto.hide": "Hide",
+    "howto.show": "Show",
     "quote.tryExample": "Try an example",
     "quote.priceModeLabel": "How do you want to set your target?",
     "quote.totalRs": "Total Rs",
@@ -140,6 +146,12 @@ var TRANSLATIONS = {
     "tabs.quote": "Quote",
     "tabs.payout": "Payout Check",
     "tabs.formula": "Formula Check",
+    "howto.title": "Kaise kaam karta hai",
+    "howto.step1": "1. Jitne Rs rakhne hain, woh likhein",
+    "howto.step2": "2. Platform aur bank rate chunein",
+    "howto.step3": "3. Quote dene ke liye price copy karein",
+    "howto.hide": "Chhupayein",
+    "howto.show": "Dikhayein",
     "quote.tryExample": "Example dekhein",
     "quote.priceModeLabel": "Apna target kaise set karna hai?",
     "quote.totalRs": "Total Rs",
@@ -706,6 +718,27 @@ registerLanguageRefresher(renderFormulaCheck);
    ============================================================ */
 (function () {
   var form = document.getElementById("quote-form");
+  var howtoSteps = document.getElementById("howto-steps");
+  var howtoToggle = document.getElementById("howto-toggle");
+  var howtoHidden = false;
+  try { howtoHidden = window.localStorage.getItem("fq_hide_howto") === "true"; } catch (err) { /* Storage is optional. */ }
+  function updateHowtoToggle() {
+    if (!howtoSteps || !howtoToggle) return;
+    howtoSteps.hidden = howtoHidden;
+    howtoToggle.setAttribute("aria-expanded", howtoHidden ? "false" : "true");
+    var key = howtoHidden ? "howto.show" : "howto.hide";
+    howtoToggle.setAttribute("data-i18n", key);
+    howtoToggle.textContent = t(key);
+  }
+  if (howtoToggle && howtoSteps) {
+    updateHowtoToggle();
+    howtoToggle.addEventListener("click", function () {
+      howtoHidden = !howtoHidden;
+      updateHowtoToggle();
+      try { window.localStorage.setItem("fq_hide_howto", String(howtoHidden)); } catch (err) { /* Storage is optional. */ }
+    });
+    registerLanguageRefresher(updateHowtoToggle);
+  }
   var platformGroup = document.getElementById("platform-group");
   var methodSelect = document.getElementById("withdrawal-method");
   var pkrInput = document.getElementById("pkr-wanted");

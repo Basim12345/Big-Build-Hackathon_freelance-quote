@@ -150,6 +150,74 @@ main,
   animation: panel-enter 200ms ease-out both;
 }
 
+.howto-strip {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--background);
+  color: var(--charcoal);
+}
+
+.howto-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.howto-heading h2 {
+  margin: 0;
+  font-family: Manrope, "Segoe UI", system-ui, sans-serif;
+  font-size: 0.9375rem;
+}
+
+.howto-heading button {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 1px solid var(--lavender);
+  border-radius: 0.625rem;
+  background: var(--white);
+  color: var(--charcoal);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.howto-heading button:focus-visible {
+  outline: 2px solid var(--charcoal);
+  outline-offset: 2px;
+}
+
+.howto-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.howto-steps[hidden] {
+  display: none;
+}
+
+.howto-step {
+  min-width: 0;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  background: var(--white);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 380px) {
+  .howto-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
 @keyframes panel-enter {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
