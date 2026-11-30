@@ -95,6 +95,9 @@ var TRANSLATIONS = {
     "errors.generic": "Check the numbers and try again.",
     "errors.everyField": "Enter numbers in every field.",
     "payout.platform": "Platform",
+    "payout.howto.step1": "1. Enter the dollars you withdrew and the rupees that reached your bank",
+    "payout.howto.step2": "2. Add the rate you expected (optional)",
+    "payout.howto.step3": "3. See your real rate and the gap, then save it anonymously if you want",
     "payout.withdrawalMethod": "Withdrawal method",
     "payout.usdWithdrawn": "USD I withdrew",
     "payout.rupeesReceived": "Rs that reached my bank",
@@ -220,6 +223,9 @@ var TRANSLATIONS = {
     "errors.generic": "Numbers check karke dobara try karein.",
     "errors.everyField": "Har field mein number likhein.",
     "payout.platform": "Platform",
+    "payout.howto.step1": "1. Likhein kitne dollars nikale aur bank mein kitne rupees aaye",
+    "payout.howto.step2": "2. Apna expected rate likhein (optional)",
+    "payout.howto.step3": "3. Apna real rate aur farq dekhein, phir chahein to anonymous save karein",
     "payout.withdrawalMethod": "Paise nikalne ka tareeqa",
     "payout.usdWithdrawn": "Maine kitne USD withdraw kiye",
     "payout.rupeesReceived": "Mere bank mein kitne Rs aaye",
@@ -321,6 +327,28 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-language]"), funct
   button.setAttribute("aria-pressed", button.getAttribute("data-language") === currentLanguage ? "true" : "false");
   button.addEventListener("click", function () { setLanguage(button.getAttribute("data-language")); });
 });
+
+function setupHowtoStrip(toggleButton, stepsContainer, storageKey) {
+  if (!toggleButton || !stepsContainer) return;
+  var isHidden = false;
+  try { isHidden = window.localStorage.getItem(storageKey) === "true"; } catch (err) { /* Storage is optional. */ }
+
+  function update() {
+    stepsContainer.hidden = isHidden;
+    toggleButton.setAttribute("aria-expanded", isHidden ? "false" : "true");
+    var key = isHidden ? "howto.show" : "howto.hide";
+    toggleButton.setAttribute("data-i18n", key);
+    toggleButton.textContent = t(key);
+  }
+
+  update();
+  toggleButton.addEventListener("click", function () {
+    isHidden = !isHidden;
+    update();
+    try { window.localStorage.setItem(storageKey, String(isHidden)); } catch (err) { /* Storage is optional. */ }
+  });
+  registerLanguageRefresher(update);
+}
 
 // Show one tab panel at a time. Quote is selected in the HTML by default.
 (function () {
@@ -718,27 +746,7 @@ registerLanguageRefresher(renderFormulaCheck);
    ============================================================ */
 (function () {
   var form = document.getElementById("quote-form");
-  var howtoSteps = document.getElementById("howto-steps");
-  var howtoToggle = document.getElementById("howto-toggle");
-  var howtoHidden = false;
-  try { howtoHidden = window.localStorage.getItem("fq_hide_howto") === "true"; } catch (err) { /* Storage is optional. */ }
-  function updateHowtoToggle() {
-    if (!howtoSteps || !howtoToggle) return;
-    howtoSteps.hidden = howtoHidden;
-    howtoToggle.setAttribute("aria-expanded", howtoHidden ? "false" : "true");
-    var key = howtoHidden ? "howto.show" : "howto.hide";
-    howtoToggle.setAttribute("data-i18n", key);
-    howtoToggle.textContent = t(key);
-  }
-  if (howtoToggle && howtoSteps) {
-    updateHowtoToggle();
-    howtoToggle.addEventListener("click", function () {
-      howtoHidden = !howtoHidden;
-      updateHowtoToggle();
-      try { window.localStorage.setItem("fq_hide_howto", String(howtoHidden)); } catch (err) { /* Storage is optional. */ }
-    });
-    registerLanguageRefresher(updateHowtoToggle);
-  }
+  setupHowtoStrip(document.getElementById("howto-toggle"), document.getElementById("howto-steps"), "fq_hide_howto");
   var platformGroup = document.getElementById("platform-group");
   var methodSelect = document.getElementById("withdrawal-method");
   var pkrInput = document.getElementById("pkr-wanted");
@@ -1402,6 +1410,7 @@ registerLanguageRefresher(renderFormulaCheck);
    ============================================================ */
 (function () {
   var form = document.getElementById("payout-form");
+  setupHowtoStrip(document.getElementById("payout-howto-toggle"), document.getElementById("payout-howto-steps"), "fq_hide_howto_payout");
   var platformGroup = document.getElementById("payout-platform-group");
   var methodSelect = document.getElementById("payout-method");
   var usdInput = document.getElementById("usd-withdrew");
