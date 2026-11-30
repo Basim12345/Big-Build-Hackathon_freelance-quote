@@ -111,6 +111,22 @@
       <div class="quote-result" id="quote-result" aria-live="polite" hidden>
         <p class="quote-line" id="quote-line"></p>
       </div>
+      <section class="fee-scenarios" id="fee-scenarios" aria-labelledby="fee-scenarios-title" hidden>
+        <h2 id="fee-scenarios-title" data-i18n="quote.scenariosTitle">Fee scenarios</h2>
+        <div class="fee-scenarios-table-wrap">
+          <table class="fee-scenarios-table">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="quote.scenariosFee">Service fee</th>
+                <th scope="col" data-i18n="quote.scenariosQuote">Quote to charge</th>
+                <th scope="col" data-i18n="quote.scenariosAmount">Fee amount (USD)</th>
+              </tr>
+            </thead>
+            <tbody id="fee-scenarios-body"></tbody>
+          </table>
+        </div>
+        <p data-i18n="quote.scenariosNote">Upwork's fee is set per contract and can range from 0% to 15%. Check the fee shown before you send a proposal.</p>
+      </section>
       <div class="field message-style-field">
         <label for="message-style" data-i18n="quote.messageStyle">Message style</label>
         <select id="message-style">

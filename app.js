@@ -38,6 +38,11 @@ var TRANSLATIONS = {
     "quote.bankRateHint": "Use the rate your bank gave you last time",
     "quote.useRealRate": "Use my real rate: Rs {rate}",
     "quote.realRateAverage": "Average of your last {count} saved checks",
+    "quote.scenariosTitle": "Fee scenarios",
+    "quote.scenariosFee": "Service fee",
+    "quote.scenariosQuote": "Quote to charge",
+    "quote.scenariosAmount": "Fee amount (USD)",
+    "quote.scenariosNote": "Upwork's fee is set per contract and can range from 0% to 15%. Check the fee shown before you send a proposal.",
     "quote.platform": "Platform",
     "quote.withdrawalMethod": "Withdrawal method",
     "quote.serviceFee": "Service fee %",
@@ -182,6 +187,11 @@ var TRANSLATIONS = {
     "quote.bankRateHint": "Pichli dafa bank ne jo rate diya tha, woh use karein",
     "quote.useRealRate": "Mera real rate use karein: Rs {rate}",
     "quote.realRateAverage": "Aap ke pichle {count} saved checks ka average",
+    "quote.scenariosTitle": "Fee scenarios",
+    "quote.scenariosFee": "Service fee",
+    "quote.scenariosQuote": "Kitna quote karein",
+    "quote.scenariosAmount": "Fee amount (USD)",
+    "quote.scenariosNote": "Upwork ki fee har contract ke liye alag hoti hai aur 0% se 15% tak ho sakti hai. Proposal bhejne se pehle fee check karein.",
     "quote.platform": "Platform",
     "quote.withdrawalMethod": "Paise nikalne ka tareeqa",
     "quote.serviceFee": "Service fee %",
@@ -751,7 +761,11 @@ var QR_TEST_CASES = [
   { name: "shortcutQuote(100, 3, 20)", expected: 123.6, actual: function () { return QR.shortcutQuote(100, 3, 20); } },
   { name: "shortcutShortfall(100, 3, 20)", expected: 4.12, actual: function () { return QR.shortcutShortfall(100, 3, 20); } },
   { name: "myRealRate: average of 270 and 280", expected: 275, actual: function () { return QR.myRealRate([{ timestamp: 1, usd: 100, pkr: 27000, impliedRate: 270 }, { timestamp: 2, usd: 100, pkr: 28000, impliedRate: 280 }]); } },
-  { name: "myRealRate: empty list", expected: null, actual: function () { return QR.myRealRate([]); } }
+  { name: "myRealRate: empty list", expected: null, actual: function () { return QR.myRealRate([]); } },
+  { name: "quoteUsd(100, 0.99, 0)", expected: 100.99, actual: function () { return QR.quoteUsd(100, 0.99, 0); } },
+  { name: "quoteUsd(100, 0.99, 5)", expected: 106.31, actual: function () { return QR.quoteUsd(100, 0.99, 5); } },
+  { name: "quoteUsd(100, 0.99, 12)", expected: 114.76, actual: function () { return QR.quoteUsd(100, 0.99, 12); } },
+  { name: "quoteUsd(100, 0.99, 15)", expected: 118.81, actual: function () { return QR.quoteUsd(100, 0.99, 15); } }
 ];
 
 function qrTestValuesEqual(actual, expected) {
@@ -854,6 +868,8 @@ registerLanguageRefresher(renderFormulaCheck);
   var errorList = document.getElementById("quote-errors");
   var resultCard = document.getElementById("quote-result");
   var resultLine = document.getElementById("quote-line");
+  var feeScenarios = document.getElementById("fee-scenarios");
+  var feeScenariosBody = document.getElementById("fee-scenarios-body");
   var displayedQuote = 0;
   var quoteAnimationFrame = null;
   var copyButton = document.getElementById("copy-quote");
@@ -1246,6 +1262,8 @@ registerLanguageRefresher(renderFormulaCheck);
         quoteAnimationFrame = null;
       }
       resultCard.hidden = true;
+      feeScenarios.hidden = true;
+      feeScenariosBody.innerHTML = "";
       resultLine.textContent = "";
       currentQuote = null;
       copyButton.disabled = true;
@@ -1277,6 +1295,8 @@ registerLanguageRefresher(renderFormulaCheck);
     var withdrawalTotal = addUsd(withdrawalInput.value, otherInput.value);
     var quote = QR.quoteUsd(netUsd, withdrawalTotal, serviceInput.value);
     var parts = QR.breakdown(quote, withdrawalTotal, serviceInput.value, rateInput.value);
+
+    renderFeeScenarios(netUsd, withdrawalTotal, Number(serviceInput.value));
 
     showAnimatedQuote(quote);
     resultCard.hidden = false;
@@ -1348,6 +1368,27 @@ registerLanguageRefresher(renderFormulaCheck);
       batchSavingsLine.hidden = true;
       batchSavingsLine.textContent = "";
     }
+  }
+
+  function renderFeeScenarios(netUsd, withdrawalTotal, currentFeePct) {
+    feeScenariosBody.innerHTML = "";
+    if (selectedPlatformId !== "upwork") {
+      feeScenarios.hidden = true;
+      return;
+    }
+    [0, 5, 10, 12, 15].forEach(function (feePct) {
+      var scenarioQuote = QR.quoteUsd(netUsd, withdrawalTotal, feePct);
+      var feeAmount = Math.round((scenarioQuote - netUsd - withdrawalTotal) * 100) / 100;
+      var row = document.createElement("tr");
+      if (feePct === currentFeePct) row.className = "scenario-current";
+      [feePct + "%", "$" + scenarioQuote.toFixed(2), "$" + feeAmount.toFixed(2)].forEach(function (value) {
+        var cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+      feeScenariosBody.appendChild(row);
+    });
+    feeScenarios.hidden = false;
   }
 
   function renderMyRealRateControl() {
