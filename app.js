@@ -421,6 +421,10 @@ function renderFormulaCheck() {
   var mistakeCard = document.getElementById("mistake-card");
   var mistakeText = document.getElementById("mistake-text");
   var warning = document.getElementById("payout-warning");
+  var batchSavingsCard = document.getElementById("batch-savings-card");
+  var batchInput = document.getElementById("jobs-to-batch");
+  var batchCountError = document.getElementById("batch-count-error");
+  var batchSavingsLine = document.getElementById("batch-savings-line");
   var currentQuote = null;
   var copyTimer = null;
   var saveTimer = null;
@@ -752,6 +756,10 @@ function renderFormulaCheck() {
       mistakeText.textContent = "";
       warning.hidden = true;
       warning.textContent = "";
+      batchSavingsCard.hidden = true;
+      batchCountError.hidden = true;
+      batchSavingsLine.hidden = true;
+      batchSavingsLine.textContent = "";
       targetTotal.hidden = true;
       targetTotal.textContent = "";
       return;
@@ -806,6 +814,28 @@ function renderFormulaCheck() {
     } else {
       warning.textContent = "";
       warning.hidden = true;
+    }
+
+    if (withdrawalTotal > 0) {
+      batchSavingsCard.hidden = false;
+      var batchText = batchInput.value.trim();
+      var batchCount = batchText === "" ? NaN : Number(batchText);
+      if (isFinite(batchCount) && Math.floor(batchCount) === batchCount && batchCount >= 2 && batchCount <= 20) {
+        batchCountError.hidden = true;
+        var feeSaving = Math.round((batchCount - 1) * Math.round(withdrawalTotal * 100)) / 100;
+        var pkrSaving = Math.round(feeSaving * Number(rateInput.value));
+        batchSavingsLine.textContent = "Withdrawing once instead of " + batchCount + " separate times saves " + (batchCount - 1) + " x $" + withdrawalTotal.toFixed(2) + " = $" + feeSaving.toFixed(2) + " (Rs " + pkrSaving.toLocaleString() + ").";
+        batchSavingsLine.hidden = false;
+      } else {
+        batchCountError.hidden = false;
+        batchSavingsLine.hidden = true;
+        batchSavingsLine.textContent = "";
+      }
+    } else {
+      batchSavingsCard.hidden = true;
+      batchCountError.hidden = true;
+      batchSavingsLine.hidden = true;
+      batchSavingsLine.textContent = "";
     }
   }
 
@@ -938,6 +968,8 @@ function renderFormulaCheck() {
   });
 
   form.addEventListener("change", scheduleLastInputSave);
+
+  batchInput.addEventListener("input", renderQuote);
 
   tryExampleButton.addEventListener("click", applyExample);
 

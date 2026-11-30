@@ -462,6 +462,30 @@ main,
   font-weight: 600;
 }
 
+.batch-savings-card {
+  margin-top: 0.5rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--background);
+}
+
+.batch-count-field input {
+  width: 5rem;
+  min-height: 40px;
+}
+
+.batch-count-error {
+  margin: 0.5rem 0 0;
+  color: #C0392B;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.batch-savings-line {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
+
 .payout-result {
   margin-top: 1rem;
   padding: 1.5rem 1rem;
