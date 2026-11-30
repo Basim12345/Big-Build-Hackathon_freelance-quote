@@ -56,22 +56,26 @@
 
         <div class="field">
           <label for="pkr-wanted" data-i18n="quote.rupeesWanted">Rs I want to keep</label>
-          <input id="pkr-wanted" type="number" inputmode="decimal" step="any">
+          <input id="pkr-wanted" type="number" inputmode="decimal" step="any" aria-describedby="error-pkr-wanted">
+          <p class="field-error" id="error-pkr-wanted" role="status" hidden></p>
         </div>
 
         <div class="field" id="hourly-target-fields" hidden>
           <label for="hours-worked" data-i18n="quote.hoursWorked">Hours I will work</label>
-          <input id="hours-worked" type="number" inputmode="decimal" step="any">
+          <input id="hours-worked" type="number" inputmode="decimal" step="any" aria-describedby="error-hours-worked">
+          <p class="field-error" id="error-hours-worked" role="status" hidden></p>
           <div class="field hourly-rate-field">
             <label for="target-hourly-rate" data-i18n="quote.targetHourlyRate">My target Rs per hour</label>
-            <input id="target-hourly-rate" type="number" inputmode="decimal" step="any">
+            <input id="target-hourly-rate" type="number" inputmode="decimal" step="any" aria-describedby="error-target-hourly-rate">
+            <p class="field-error" id="error-target-hourly-rate" role="status" hidden></p>
           </div>
         </div>
         <p class="target-total" id="target-total" aria-live="polite" hidden></p>
 
         <div class="field">
           <label for="usd-rate" data-i18n="quote.bankRate">My bank's USD to PKR rate</label>
-          <input id="usd-rate" type="number" inputmode="decimal" step="any" aria-describedby="rate-hint">
+          <input id="usd-rate" type="number" inputmode="decimal" step="any" aria-describedby="rate-hint error-usd-rate">
+          <p class="field-error" id="error-usd-rate" role="status" hidden></p>
           <p class="hint" id="rate-hint" data-i18n="quote.bankRateHint">Use the rate your bank gave you last time</p>
           <div class="real-rate-tools">
             <button type="button" id="use-real-rate" class="use-real-rate" hidden></button>
@@ -91,23 +95,26 @@
 
         <div class="field">
           <label for="service-fee" data-i18n="quote.serviceFee">Service fee %</label>
-          <input id="service-fee" type="number" inputmode="decimal" step="any">
+          <input id="service-fee" type="number" inputmode="decimal" step="any" aria-describedby="error-service-fee">
+          <p class="field-error" id="error-service-fee" role="status" hidden></p>
         </div>
 
         <div class="field">
           <label for="withdrawal-fee" data-i18n="quote.withdrawalFee">Withdrawal fee $</label>
-          <input id="withdrawal-fee" type="number" inputmode="decimal" step="any">
+          <input id="withdrawal-fee" type="number" inputmode="decimal" step="any" aria-describedby="error-withdrawal-fee">
+          <p class="field-error" id="error-withdrawal-fee" role="status" hidden></p>
         </div>
 
         <div class="field">
           <label for="other-fees" data-i18n="quote.otherFees">Other fees $</label>
-          <input id="other-fees" type="number" inputmode="decimal" step="any">
+          <input id="other-fees" type="number" inputmode="decimal" step="any" aria-describedby="error-other-fees">
+          <p class="field-error" id="error-other-fees" role="status" hidden></p>
         </div>
 
         <p class="fee-note" data-i18n="quote.feeNote">Fees change. Check the platform.</p>
       </form>
 
-      <ul class="quote-errors" id="quote-errors" aria-live="polite" hidden></ul>
+      <p class="empty-hint" id="quote-empty-hint" data-i18n="quote.emptyHint">Enter your target amount, bank rate, and fees to see a quote.</p>
       <div class="quote-result" id="quote-result" aria-live="polite" hidden>
         <p class="quote-line" id="quote-line"></p>
       </div>
@@ -161,7 +168,7 @@
       <section class="batch-savings-card" id="batch-savings-card" hidden>
         <div class="field batch-count-field">
           <label for="jobs-to-batch" data-i18n="quote.batchJobs">Jobs to batch</label>
-          <input id="jobs-to-batch" type="number" inputmode="numeric" step="1" min="2" max="20" value="3">
+          <input id="jobs-to-batch" type="number" inputmode="numeric" step="1" min="2" max="20" value="3" aria-describedby="batch-count-error">
         </div>
         <p class="batch-count-error" id="batch-count-error" role="status" hidden data-i18n="quote.batchInvalid">Enter a whole number from 2 to 20.</p>
         <p class="batch-savings-line" id="batch-savings-line" hidden></p>
@@ -223,19 +230,21 @@
         </div>
         <div class="field">
           <label for="usd-withdrew" data-i18n="payout.usdWithdrawn">USD I withdrew</label>
-          <input id="usd-withdrew" type="number" inputmode="decimal" step="any">
+          <input id="usd-withdrew" type="number" inputmode="decimal" step="any" aria-describedby="error-usd-withdrew">
+          <p class="field-error" id="error-usd-withdrew" role="status" hidden></p>
         </div>
         <div class="field">
           <label for="pkr-received" data-i18n="payout.rupeesReceived">Rs that reached my bank</label>
-          <input id="pkr-received" type="number" inputmode="decimal" step="any">
+          <input id="pkr-received" type="number" inputmode="decimal" step="any" aria-describedby="error-pkr-received">
+          <p class="field-error" id="error-pkr-received" role="status" hidden></p>
         </div>
         <div class="field">
           <label for="expected-rate" data-i18n="payout.expectedRate">The rate I expected (optional)</label>
-          <input id="expected-rate" type="number" inputmode="decimal" step="any">
+          <input id="expected-rate" type="number" inputmode="decimal" step="any" aria-describedby="error-expected-rate">
+          <p class="field-error" id="error-expected-rate" role="status" hidden></p>
         </div>
       </form>
-      <button type="button" id="clear-my-checks" class="clear-my-checks" data-i18n="payout.clearMyChecks">Clear my checks</button>
-      <ul class="quote-errors" id="payout-errors" aria-live="polite" hidden></ul>
+      <p class="empty-hint" id="payout-empty-hint" data-i18n="payout.emptyHint">Enter your withdrawal details to see your real rate.</p>
       <div class="payout-result" id="payout-result" aria-live="polite" hidden>
         <p class="payout-rate" id="payout-rate"></p>
         <p class="payout-gap" id="payout-gap" hidden></p>
@@ -253,6 +262,7 @@
         <p id="payout-stats-text"></p>
         <p class="payout-small-sample" id="payout-small-sample" hidden data-i18n="payout.smallSample">Based on a small number of checks.</p>
       </div>
+      <button type="button" id="clear-my-checks" class="clear-my-checks" data-i18n="payout.clearMyChecks">Clear my checks</button>
     </section>
     <section class="card panel formula-panel" id="panel-formula" role="tabpanel" aria-labelledby="tab-formula" tabindex="0" hidden>
       <p class="formula-summary" id="formula-summary" aria-live="polite"></p>

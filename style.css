@@ -6,6 +6,7 @@
   --background: #F5F3FA;
   --white: #FFFFFF;
   --success: #32A88A;
+  --success-ink: #176C56;
   --amber: #A85F00;
   --amber-background: #FFF3D8;
   --space-1: 0.5rem;
@@ -84,7 +85,7 @@ main,
 }
 
 .language-toggle button:hover {
-  background: var(--lavender);
+  background: var(--lavender-dark);
   color: var(--white);
 }
 
@@ -279,7 +280,7 @@ main,
 }
 
 .try-example {
-  min-height: 42px;
+  min-height: 44px;
   margin: 0 0 var(--space-2);
   padding: var(--space-1) var(--space-2);
   border: 2px solid var(--lavender);
@@ -293,7 +294,7 @@ main,
 }
 
 .try-example:hover {
-  background: var(--lavender);
+  background: var(--lavender-dark);
   color: var(--white);
   box-shadow: 0 4px 12px color-mix(in srgb, var(--lavender) 30%, transparent);
 }
@@ -327,6 +328,30 @@ main,
   font-family: inherit;
   font-size: 1rem;
   line-height: 1.3;
+}
+
+.field-error {
+  margin: 0.375rem 0 0;
+  color: #A62222;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.field input[aria-invalid="true"],
+.field select[aria-invalid="true"] {
+  border-color: #A62222;
+}
+
+.empty-hint {
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--background);
+  color: var(--charcoal);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 
 .real-rate-tools {
@@ -462,7 +487,7 @@ main,
 
 .message-style-field select {
   max-width: 14rem;
-  min-height: 40px;
+  min-height: 44px;
 }
 
 .quote-actions .copy-quote {
@@ -495,7 +520,7 @@ main,
 }
 
 .copy-status.copied {
-  color: var(--success);
+  color: var(--success-ink);
 }
 
 .breakdown-card {
@@ -698,6 +723,7 @@ main,
 }
 
 .clear-history {
+  min-height: 44px;
   padding: 0.5rem;
   border: 1px solid color-mix(in srgb, var(--charcoal) 20%, var(--white));
   border-radius: 0.5rem;
@@ -750,7 +776,7 @@ main,
 
 .batch-count-field input {
   width: 5rem;
-  min-height: 40px;
+  min-height: 44px;
 }
 
 .batch-count-error {
@@ -813,7 +839,7 @@ main,
 }
 
 .save-payout-check {
-  min-height: 42px;
+  min-height: 44px;
   margin-top: 0.5rem;
   padding: 0.5rem 1rem;
   border: 2px solid var(--lavender);
@@ -863,7 +889,7 @@ main,
 }
 
 .formula-pass {
-  color: var(--success);
+  color: var(--success-ink);
 }
 
 .formula-fail {
@@ -923,6 +949,7 @@ main,
 }
 
 button {
+  min-height: 44px;
   transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 

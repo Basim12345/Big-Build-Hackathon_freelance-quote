@@ -36,6 +36,7 @@ var TRANSLATIONS = {
     "quote.targetHourlyRate": "My target Rs per hour",
     "quote.bankRate": "My bank's USD to PKR rate",
     "quote.bankRateHint": "Use the rate your bank gave you last time",
+    "quote.emptyHint": "Enter your target amount, bank rate, and fees to see a quote.",
     "quote.useRealRate": "Use my real rate: Rs {rate}",
     "quote.realRateAverage": "Average of your last {count} saved checks",
     "quote.scenariosTitle": "Fee scenarios",
@@ -122,6 +123,7 @@ var TRANSLATIONS = {
     "errors.generic": "Check the numbers and try again.",
     "errors.everyField": "Enter numbers in every field.",
     "payout.platform": "Platform",
+    "payout.emptyHint": "Enter your withdrawal details to see your real rate.",
     "payout.howto.step1": "1. Enter the dollars you withdrew and the rupees that reached your bank",
     "payout.howto.step2": "2. Add the rate you expected (optional)",
     "payout.howto.step3": "3. See your real rate and the gap, then save it anonymously if you want",
@@ -160,6 +162,7 @@ var TRANSLATIONS = {
     "formula.pass": "PASS",
     "formula.fail": "FAIL",
     "formula.error": "error",
+    "formula.noValue": "No value",
     "formula.validationNote": "For validation rows, 'error found' means the app correctly rejected bad input.",
     "formula.equation": "Quote = (money you need + withdrawal fee) divided by (1 minus the platform fee).",
     "formula.example": "Example: you want $100, the withdrawal fee is $3 and the platform fee is 20%. (100 + 3) / 0.8 = $128.75.",
@@ -193,6 +196,7 @@ var TRANSLATIONS = {
     "quote.targetHourlyRate": "Mera target Rs per hour",
     "quote.bankRate": "Mere bank ka USD to PKR rate",
     "quote.bankRateHint": "Pichli dafa bank ne jo rate diya tha, woh use karein",
+    "quote.emptyHint": "Quote dekhne ke liye target amount, bank rate aur fees likhein.",
     "quote.useRealRate": "Mera real rate use karein: Rs {rate}",
     "quote.realRateAverage": "Aap ke pichle {count} saved checks ka average",
     "quote.scenariosTitle": "Fee scenarios",
@@ -279,6 +283,7 @@ var TRANSLATIONS = {
     "errors.generic": "Numbers check karke dobara try karein.",
     "errors.everyField": "Har field mein number likhein.",
     "payout.platform": "Platform",
+    "payout.emptyHint": "Apna real rate dekhne ke liye withdrawal details likhein.",
     "payout.howto.step1": "1. Likhein kitne dollars nikale aur bank mein kitne rupees aaye",
     "payout.howto.step2": "2. Apna expected rate likhein (optional)",
     "payout.howto.step3": "3. Apna real rate aur farq dekhein, phir chahein to anonymous save karein",
@@ -317,6 +322,7 @@ var TRANSLATIONS = {
     "formula.pass": "PASS",
     "formula.fail": "FAIL",
     "formula.error": "error",
+    "formula.noValue": "Koi value nahi",
     "formula.validationNote": "Validation rows mein 'error found' ka matlab hai app ne ghalat input theek se reject kiya.",
     "formula.equation": "Quote = (aap ki chahiye amount + withdraw fee) ko (1 minus platform fee) se divide karein.",
     "formula.example": "Example: aap ko $100 chahiye, withdraw fee $3 hai aur platform fee 20% hai. (100 + 3) / 0.8 = $128.75.",
@@ -362,6 +368,28 @@ function t(key, params, englishFallback) {
   return text.replace(/\{([a-zA-Z0-9_]+)\}/g, function (match, name) {
     return params && Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match;
   });
+}
+
+function formatUsd(value) {
+  if (typeof value !== "number" || !isFinite(value)) return "—";
+  return "$" + value.toFixed(2);
+}
+
+function formatPkrNumber(value) {
+  if (typeof value !== "number" || !isFinite(value)) return "—";
+  return Math.round(value).toLocaleString("en-US");
+}
+
+function formatPkr(value) {
+  var amount = formatPkrNumber(value);
+  return amount === "—" ? amount : "Rs " + amount;
+}
+
+function setInlineFieldError(input, messageElement, message, visible) {
+  if (!input || !messageElement) return;
+  input.setAttribute("aria-invalid", visible ? "true" : "false");
+  messageElement.textContent = visible ? message : "";
+  messageElement.hidden = !visible;
 }
 
 function applyLanguage() {
@@ -801,12 +829,15 @@ function qrTestValuesEqual(actual, expected) {
 }
 
 function formatQrTestValue(value) {
-  if (typeof value === "number") return String(Number(value.toFixed(2)));
+  if (value === null || value === undefined) return t("formula.noValue");
+  if (typeof value === "number") return isFinite(value) ? String(Number(value.toFixed(2))) : "—";
   if (value && typeof value === "object" && Object.prototype.hasOwnProperty.call(value, "usd")) {
-    return "$" + value.usd.toFixed(2) + " and Rs " + value.pkr.toLocaleString();
+    return formatUsd(value.usd) + " and " + formatPkr(value.pkr);
   }
   if (value && typeof value === "object" && Object.prototype.hasOwnProperty.call(value, "rate")) {
-    return value.rate.toFixed(2) + "; Rs " + value.gapPkr.toLocaleString() + "; " + value.gapPct.toFixed(2) + "%";
+    var rateText = typeof value.rate === "number" && isFinite(value.rate) ? value.rate.toFixed(2) : "—";
+    var gapPctText = typeof value.gapPct === "number" && isFinite(value.gapPct) ? value.gapPct.toFixed(2) : "—";
+    return rateText + "; " + formatPkr(value.gapPkr) + "; " + gapPctText + "%";
   }
   return String(value);
 }
@@ -881,7 +912,7 @@ registerLanguageRefresher(renderFormulaCheck);
   var serviceInput = document.getElementById("service-fee");
   var withdrawalInput = document.getElementById("withdrawal-fee");
   var otherInput = document.getElementById("other-fees");
-  var errorList = document.getElementById("quote-errors");
+  var quoteEmptyHint = document.getElementById("quote-empty-hint");
   var resultCard = document.getElementById("quote-result");
   var resultLine = document.getElementById("quote-line");
   var feeScenarios = document.getElementById("fee-scenarios");
@@ -1257,21 +1288,29 @@ registerLanguageRefresher(renderFormulaCheck);
     })).concat(otherFeeErrors(otherInput.value));
   }
 
+  function quoteErrorInputId(message) {
+    if (message.indexOf("Rupees you want") === 0) return "pkr-wanted";
+    if (message.indexOf("Hours I will work") === 0) return "hours-worked";
+    if (message.indexOf("My target Rs per hour") === 0) return "target-hourly-rate";
+    if (message.indexOf("Exchange rate") === 0) return "usd-rate";
+    if (message.indexOf("Service fee") === 0) return "service-fee";
+    if (message.indexOf("Withdrawal fee") === 0) return "withdrawal-fee";
+    if (message.indexOf("Other fees") === 0) return "other-fees";
+    return "pkr-wanted";
+  }
+
   function renderQuote() {
     var errors = collectErrors();
     var showErrors = formTouched && errors.length > 0;
-
-    errorList.innerHTML = "";
-    if (showErrors) {
-      errors.forEach(function (message) {
-        var item = document.createElement("li");
-        item.textContent = translateQuoteError(message);
-        errorList.appendChild(item);
-      });
-      errorList.hidden = false;
-    } else {
-      errorList.hidden = true;
-    }
+    var inlineQuoteFields = ["pkr-wanted", "hours-worked", "target-hourly-rate", "usd-rate", "service-fee", "withdrawal-fee", "other-fees"];
+    inlineQuoteFields.forEach(function (id) {
+      setInlineFieldError(document.getElementById(id), document.getElementById("error-" + id), "", false);
+    });
+    quoteEmptyHint.hidden = formTouched || errors.length === 0;
+    if (showErrors) errors.forEach(function (message) {
+      var inputId = quoteErrorInputId(message);
+      setInlineFieldError(document.getElementById(inputId), document.getElementById("error-" + inputId), translateQuoteError(message), true);
+    });
 
     // Invalid numbers hide the quote so we never show a broken price.
     if (errors.length > 0) {
@@ -1304,7 +1343,7 @@ registerLanguageRefresher(renderFormulaCheck);
 
     var pkrWanted = Number(wantedAmount());
     if (priceMode === "hourly") {
-      targetTotal.textContent = t("quote.totalWanted", { amount: pkrWanted.toLocaleString(undefined, { maximumFractionDigits: 2 }) });
+      targetTotal.textContent = t("quote.totalWanted", { amount: formatPkrNumber(pkrWanted) });
       targetTotal.hidden = false;
     } else {
       targetTotal.hidden = true;
@@ -1325,13 +1364,13 @@ registerLanguageRefresher(renderFormulaCheck);
     copyButton.disabled = false;
     whatsappButton.hidden = false;
 
-    setBreakdown("breakdown-client", "$" + parts.clientPays.toFixed(2));
-    setBreakdown("breakdown-platform-usd", "$" + parts.platformFee.toFixed(2));
-    setBreakdown("breakdown-platform-pkr", "Rs " + Math.round(parts.platformFee * Number(rateInput.value)).toLocaleString());
-    setBreakdown("breakdown-withdrawal-usd", "$" + parts.withdrawalFee.toFixed(2));
-    setBreakdown("breakdown-withdrawal-pkr", "Rs " + Math.round(parts.withdrawalFee * Number(rateInput.value)).toLocaleString());
-    setBreakdown("breakdown-receive-usd", "$" + parts.youReceiveUsd.toFixed(2));
-    setBreakdown("breakdown-receive-pkr", "Rs " + parts.youReceivePkr.toLocaleString());
+    setBreakdown("breakdown-client", formatUsd(parts.clientPays));
+    setBreakdown("breakdown-platform-usd", formatUsd(parts.platformFee));
+    setBreakdown("breakdown-platform-pkr", formatPkr(Math.round(parts.platformFee * Number(rateInput.value))));
+    setBreakdown("breakdown-withdrawal-usd", formatUsd(parts.withdrawalFee));
+    setBreakdown("breakdown-withdrawal-pkr", formatPkr(Math.round(parts.withdrawalFee * Number(rateInput.value))));
+    setBreakdown("breakdown-receive-usd", formatUsd(parts.youReceiveUsd));
+    setBreakdown("breakdown-receive-pkr", formatPkr(parts.youReceivePkr));
     breakdownCard.hidden = false;
 
     var feePct = Number(serviceInput.value);
@@ -1345,7 +1384,7 @@ registerLanguageRefresher(renderFormulaCheck);
         quote: shortcut.toFixed(2),
         kept: shortcutKeep.toFixed(2),
         loss: shortfall.toFixed(2),
-        rupees: rupeeLoss.toLocaleString()
+        rupees: formatPkrNumber(rupeeLoss)
       });
       mistakeCard.hidden = false;
     } else {
@@ -1375,7 +1414,7 @@ registerLanguageRefresher(renderFormulaCheck);
           separate: batchCount - 1,
           fee: withdrawalTotal.toFixed(2),
           saving: feeSaving.toFixed(2),
-          rupees: pkrSaving.toLocaleString()
+          rupees: formatPkrNumber(pkrSaving)
         });
         batchSavingsLine.hidden = false;
       } else {
@@ -1499,7 +1538,7 @@ registerLanguageRefresher(renderFormulaCheck);
       item.textContent = t("quote.recentItem", {
         date: formatRecentDate(entry.timestamp),
         platform: platform.label,
-        rupees: entry.pkrWanted.toLocaleString(),
+        rupees: formatPkrNumber(entry.pkrWanted),
         quote: entry.quoteUsd.toFixed(2)
       });
       recentList.appendChild(item);
@@ -1660,7 +1699,10 @@ registerLanguageRefresher(renderFormulaCheck);
   var usdInput = document.getElementById("usd-withdrew");
   var pkrInput = document.getElementById("pkr-received");
   var expectedInput = document.getElementById("expected-rate");
-  var errorList = document.getElementById("payout-errors");
+  var payoutEmptyHint = document.getElementById("payout-empty-hint");
+  var usdErrorElement = document.getElementById("error-usd-withdrew");
+  var receivedErrorElement = document.getElementById("error-pkr-received");
+  var expectedErrorElement = document.getElementById("error-expected-rate");
   var resultCard = document.getElementById("payout-result");
   var rateLine = document.getElementById("payout-rate");
   var gapLine = document.getElementById("payout-gap");
@@ -1826,27 +1868,40 @@ registerLanguageRefresher(renderFormulaCheck);
     var expectedText = expectedInput.value.trim();
     var expected = expectedText === "" ? null : Number(expectedText);
     var errors = [];
+    var usdError = "";
+    var receivedError = "";
+    var expectedError = "";
 
-    if (usdInput.value.trim() === "" || !isFinite(usd) || usd <= 0) errors.push(t("payout.usdPositive"));
-    else if (usd > 100000) errors.push(t("payout.usdLimit"));
-    if (pkrInput.value.trim() === "" || !isFinite(pkr) || pkr <= 0) errors.push(t("payout.receivedPositive"));
-    if (expected !== null && (!isFinite(expected) || expected <= 0)) errors.push(t("payout.expectedPositive"));
-    if (expected !== null && isFinite(expected) && expected > 0 && (expected < 100 || expected > 1000)) errors.push(t("payout.expectedRange"));
+    if (usdInput.value.trim() === "" || !isFinite(usd) || usd <= 0) {
+      usdError = t("payout.usdPositive");
+      errors.push(usdError);
+    } else if (usd > 100000) {
+      usdError = t("payout.usdLimit");
+      errors.push(usdError);
+    }
+    if (pkrInput.value.trim() === "" || !isFinite(pkr) || pkr <= 0) {
+      receivedError = t("payout.receivedPositive");
+      errors.push(receivedError);
+    }
+    if (expected !== null && (!isFinite(expected) || expected <= 0)) {
+      expectedError = t("payout.expectedPositive");
+      errors.push(expectedError);
+    }
+    if (expected !== null && isFinite(expected) && expected > 0 && (expected < 100 || expected > 1000)) {
+      expectedError = t("payout.expectedRange");
+      errors.push(expectedError);
+    }
 
     var implied = errors.length === 0 ? QR.impliedRate(pkr, usd) : NaN;
-    if (errors.length === 0 && (implied < 100 || implied > 1000)) errors.push(t("payout.numbersCheck"));
-
-    errorList.innerHTML = "";
-    if (touched && errors.length) {
-      errors.forEach(function (message) {
-        var item = document.createElement("li");
-        item.textContent = message;
-        errorList.appendChild(item);
-      });
-      errorList.hidden = false;
-    } else {
-      errorList.hidden = true;
+    if (errors.length === 0 && (implied < 100 || implied > 1000)) {
+      receivedError = t("payout.numbersCheck");
+      errors.push(receivedError);
     }
+
+    setInlineFieldError(usdInput, usdErrorElement, usdError, touched && !!usdError);
+    setInlineFieldError(pkrInput, receivedErrorElement, receivedError, touched && !!receivedError);
+    setInlineFieldError(expectedInput, expectedErrorElement, expectedError, touched && !!expectedError);
+    payoutEmptyHint.hidden = touched || errors.length === 0;
 
     if (errors.length) {
       resultCard.hidden = true;
@@ -1862,9 +1917,9 @@ registerLanguageRefresher(renderFormulaCheck);
       var gap = QR.gapPkr(expected, usd, pkr);
       var pct = QR.gapPct(expected, usd, pkr);
       if (gap > 0) {
-        gapLine.textContent = t("payout.less", { amount: Math.abs(gap).toLocaleString(undefined, { maximumFractionDigits: 2 }), pct: pct.toFixed(2) });
+        gapLine.textContent = t("payout.less", { amount: formatPkrNumber(Math.abs(gap)), pct: pct.toFixed(2) });
       } else if (gap < 0) {
-        gapLine.textContent = t("payout.more", { amount: Math.abs(gap).toLocaleString(undefined, { maximumFractionDigits: 2 }), pct: Math.abs(pct).toFixed(2) });
+        gapLine.textContent = t("payout.more", { amount: formatPkrNumber(Math.abs(gap)), pct: Math.abs(pct).toFixed(2) });
       } else {
         gapLine.textContent = t("payout.exact");
       }
