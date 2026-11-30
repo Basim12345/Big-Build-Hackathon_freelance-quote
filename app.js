@@ -408,6 +408,8 @@ function renderFormulaCheck() {
   var errorList = document.getElementById("quote-errors");
   var resultCard = document.getElementById("quote-result");
   var resultLine = document.getElementById("quote-line");
+  var displayedQuote = 0;
+  var quoteAnimationFrame = null;
   var copyButton = document.getElementById("copy-quote");
   var copyStatus = document.getElementById("copy-status");
   var tryExampleButton = document.getElementById("try-example");
@@ -621,6 +623,36 @@ function renderFormulaCheck() {
     document.getElementById(id).textContent = text;
   }
 
+  function showAnimatedQuote(quote) {
+    if (quoteAnimationFrame !== null) {
+      window.cancelAnimationFrame(quoteAnimationFrame);
+      quoteAnimationFrame = null;
+    }
+    var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion || typeof window.requestAnimationFrame !== "function") {
+      displayedQuote = quote;
+      resultLine.textContent = "Quote this: $" + quote.toFixed(2);
+      return;
+    }
+
+    var startValue = displayedQuote;
+    var startTime = null;
+    function animate(timestamp) {
+      if (startTime === null) startTime = timestamp;
+      var progress = Math.min((timestamp - startTime) / 400, 1);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      displayedQuote = Math.round((startValue + (quote - startValue) * eased) * 100) / 100;
+      resultLine.textContent = "Quote this: $" + displayedQuote.toFixed(2);
+      if (progress < 1) {
+        quoteAnimationFrame = window.requestAnimationFrame(animate);
+      } else {
+        displayedQuote = quote;
+        quoteAnimationFrame = null;
+      }
+    }
+    quoteAnimationFrame = window.requestAnimationFrame(animate);
+  }
+
   function copyWithTextarea(text) {
     var textarea = document.createElement("textarea");
     textarea.value = text;
@@ -699,6 +731,10 @@ function renderFormulaCheck() {
 
     // Invalid numbers hide the quote so we never show a broken price.
     if (errors.length > 0) {
+      if (quoteAnimationFrame !== null) {
+        window.cancelAnimationFrame(quoteAnimationFrame);
+        quoteAnimationFrame = null;
+      }
       resultCard.hidden = true;
       resultLine.textContent = "";
       currentQuote = null;
@@ -727,7 +763,7 @@ function renderFormulaCheck() {
     var quote = QR.quoteUsd(netUsd, withdrawalTotal, serviceInput.value);
     var parts = QR.breakdown(quote, withdrawalTotal, serviceInput.value, rateInput.value);
 
-    resultLine.textContent = "Quote this: $" + quote.toFixed(2);
+    showAnimatedQuote(quote);
     resultCard.hidden = false;
     currentQuote = quote;
     copyButton.disabled = false;
