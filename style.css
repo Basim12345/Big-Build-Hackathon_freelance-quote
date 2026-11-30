@@ -425,6 +425,19 @@ main,
   margin-top: 0.5rem;
 }
 
+.message-style-field {
+  margin-top: 0.5rem;
+}
+
+.message-style-field label {
+  font-size: 0.8125rem;
+}
+
+.message-style-field select {
+  max-width: 14rem;
+  min-height: 40px;
+}
+
 .quote-actions .copy-quote {
   min-height: 44px;
   margin-top: 0;

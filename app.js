@@ -46,6 +46,10 @@ var TRANSLATIONS = {
     "quote.result": "Quote this: ${amount}",
     "quote.copy": "Copy quote",
     "quote.shareWhatsapp": "Share on WhatsApp",
+    "quote.messageStyle": "Message style",
+    "quote.messageShort": "Short",
+    "quote.messageFriendly": "Friendly",
+    "quote.messageFormal": "Formal",
     "quote.copied": "Copied",
     "quote.breakdownTitle": "What you keep",
     "quote.clientPaysUsd": "Client pays (USD)",
@@ -182,6 +186,10 @@ var TRANSLATIONS = {
     "quote.result": "Itna quote karein: ${amount}",
     "quote.copy": "Quote copy karein",
     "quote.shareWhatsapp": "WhatsApp par share karein",
+    "quote.messageStyle": "Message ka style",
+    "quote.messageShort": "Short",
+    "quote.messageFriendly": "Friendly",
+    "quote.messageFormal": "Formal",
     "quote.copied": "Copy ho gaya",
     "quote.breakdownTitle": "Aap ke paas kya bachega",
     "quote.clientPaysUsd": "Client dega (USD)",
@@ -782,6 +790,7 @@ registerLanguageRefresher(renderFormulaCheck);
   var quoteAnimationFrame = null;
   var copyButton = document.getElementById("copy-quote");
   var whatsappButton = document.getElementById("share-whatsapp");
+  var messageStyleSelect = document.getElementById("message-style");
   var copyStatus = document.getElementById("copy-status");
   var tryExampleButton = document.getElementById("try-example");
   var recentList = document.getElementById("recent-list");
@@ -800,6 +809,22 @@ registerLanguageRefresher(renderFormulaCheck);
   var saveTimer = null;
   var recentQuotes = [];
   var STORAGE_KEYS = { lastInputs: "fq_last_inputs", history: "fq_history" };
+  var messageStyle = "friendly";
+
+  try {
+    var storedMessageStyle = window.localStorage.getItem("fq_msg_style");
+    if (storedMessageStyle === "short" || storedMessageStyle === "friendly" || storedMessageStyle === "formal") {
+      messageStyle = storedMessageStyle;
+    }
+  } catch (err) { /* Message style saving is optional. */ }
+  if (messageStyleSelect) messageStyleSelect.value = messageStyle;
+
+  function quoteMessage(quote) {
+    var price = "$" + quote.toFixed(2);
+    if (messageStyle === "short") return "My price is " + price + ".";
+    if (messageStyle === "formal") return "Thank you for your inquiry. My quoted price for this project is " + price + ".";
+    return "Hi, my price for this project is " + price + ". Happy to discuss the details.";
+  }
 
   if (!form || !platformGroup || !methodSelect) {
     return;
@@ -1091,7 +1116,7 @@ registerLanguageRefresher(renderFormulaCheck);
 
   copyButton.addEventListener("click", function () {
     if (currentQuote === null) return;
-    var text = "Hi, my price for this project is $" + currentQuote.toFixed(2) + ".";
+    var text = quoteMessage(currentQuote);
     if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
       try {
         navigator.clipboard.writeText(text).then(showCopied, function () {
@@ -1107,7 +1132,7 @@ registerLanguageRefresher(renderFormulaCheck);
 
   whatsappButton.addEventListener("click", function () {
     if (currentQuote === null) return;
-    var text = "Hi, my price for this project is $" + currentQuote.toFixed(2) + ".";
+    var text = quoteMessage(currentQuote);
     window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
   });
 
@@ -1412,6 +1437,18 @@ registerLanguageRefresher(renderFormulaCheck);
   copyButton.addEventListener("click", function () {
     if (currentQuote !== null) recordRecentQuote();
   });
+
+  if (messageStyleSelect) {
+    messageStyleSelect.addEventListener("change", function () {
+      var selectedStyle = messageStyleSelect.value;
+      if (selectedStyle !== "short" && selectedStyle !== "friendly" && selectedStyle !== "formal") {
+        selectedStyle = "friendly";
+        messageStyleSelect.value = selectedStyle;
+      }
+      messageStyle = selectedStyle;
+      try { window.localStorage.setItem("fq_msg_style", messageStyle); } catch (err) { /* Message style saving is optional. */ }
+    });
+  }
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();

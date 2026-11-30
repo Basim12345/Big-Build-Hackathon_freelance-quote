@@ -107,6 +107,14 @@
       <div class="quote-result" id="quote-result" aria-live="polite" hidden>
         <p class="quote-line" id="quote-line"></p>
       </div>
+      <div class="field message-style-field">
+        <label for="message-style" data-i18n="quote.messageStyle">Message style</label>
+        <select id="message-style">
+          <option value="short" data-i18n="quote.messageShort">Short</option>
+          <option value="friendly" selected data-i18n="quote.messageFriendly">Friendly</option>
+          <option value="formal" data-i18n="quote.messageFormal">Formal</option>
+        </select>
+      </div>
       <div class="quote-actions">
         <button type="button" class="copy-quote" id="copy-quote" disabled data-i18n="quote.copy">Copy quote</button>
         <button type="button" class="copy-quote" id="share-whatsapp" hidden data-i18n="quote.shareWhatsapp">Share on WhatsApp</button>
