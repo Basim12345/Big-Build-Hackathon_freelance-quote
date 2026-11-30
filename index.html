@@ -73,6 +73,10 @@
           <label for="usd-rate" data-i18n="quote.bankRate">My bank's USD to PKR rate</label>
           <input id="usd-rate" type="number" inputmode="decimal" step="any" aria-describedby="rate-hint">
           <p class="hint" id="rate-hint" data-i18n="quote.bankRateHint">Use the rate your bank gave you last time</p>
+          <div class="real-rate-tools">
+            <button type="button" id="use-real-rate" class="use-real-rate" hidden></button>
+            <p id="real-rate-average" class="real-rate-average" hidden></p>
+          </div>
         </div>
 
         <div class="field">
@@ -197,6 +201,7 @@
           <input id="expected-rate" type="number" inputmode="decimal" step="any">
         </div>
       </form>
+      <button type="button" id="clear-my-checks" class="clear-my-checks" data-i18n="payout.clearMyChecks">Clear my checks</button>
       <ul class="quote-errors" id="payout-errors" aria-live="polite" hidden></ul>
       <div class="payout-result" id="payout-result" aria-live="polite" hidden>
         <p class="payout-rate" id="payout-rate"></p>

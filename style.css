@@ -329,6 +329,33 @@ main,
   line-height: 1.3;
 }
 
+.real-rate-tools {
+  margin-top: 0.5rem;
+}
+
+.use-real-rate,
+.clear-my-checks {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--lavender);
+  border-radius: 0.625rem;
+  background: var(--background);
+  color: var(--charcoal);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.real-rate-average {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+}
+
+.clear-my-checks {
+  margin: 0 0 0.75rem;
+}
+
 .hint,
 .fee-note {
   margin: 0.5rem 0 0;

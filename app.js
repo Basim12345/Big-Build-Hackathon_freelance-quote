@@ -36,6 +36,8 @@ var TRANSLATIONS = {
     "quote.targetHourlyRate": "My target Rs per hour",
     "quote.bankRate": "My bank's USD to PKR rate",
     "quote.bankRateHint": "Use the rate your bank gave you last time",
+    "quote.useRealRate": "Use my real rate: Rs {rate}",
+    "quote.realRateAverage": "Average of your last {count} saved checks",
     "quote.platform": "Platform",
     "quote.withdrawalMethod": "Withdrawal method",
     "quote.serviceFee": "Service fee %",
@@ -121,6 +123,8 @@ var TRANSLATIONS = {
     "payout.gapNote": "This gap includes the bank's rate spread and any bank fees.",
     "payout.shareAnonymous": "Share my numbers anonymously (no name, no contact)",
     "payout.save": "Save this check",
+    "payout.clearMyChecks": "Clear my checks",
+    "payout.savedDevice": "Saved on this device",
     "payout.savedLocal": "Saved on this device only.",
     "payout.offline": "Couldn't reach the server. Try again when you're online.",
     "payout.usdPositive": "Enter a USD amount greater than zero.",
@@ -176,6 +180,8 @@ var TRANSLATIONS = {
     "quote.targetHourlyRate": "Mera target Rs per hour",
     "quote.bankRate": "Mere bank ka USD to PKR rate",
     "quote.bankRateHint": "Pichli dafa bank ne jo rate diya tha, woh use karein",
+    "quote.useRealRate": "Mera real rate use karein: Rs {rate}",
+    "quote.realRateAverage": "Aap ke pichle {count} saved checks ka average",
     "quote.platform": "Platform",
     "quote.withdrawalMethod": "Paise nikalne ka tareeqa",
     "quote.serviceFee": "Service fee %",
@@ -261,6 +267,8 @@ var TRANSLATIONS = {
     "payout.gapNote": "Is farq mein bank ka rate spread aur bank fees shamil hain.",
     "payout.shareAnonymous": "Mere numbers anonymous share karein (naam ya contact nahi)",
     "payout.save": "Ye check save karein",
+    "payout.clearMyChecks": "Mere checks clear karein",
+    "payout.savedDevice": "Is device par save ho gaya",
     "payout.savedLocal": "Sirf is device par save hua.",
     "payout.offline": "Server se connection nahi hua. Online ho kar dobara try karein.",
     "payout.usdPositive": "USD amount zero se zyada likhein.",
@@ -372,6 +380,46 @@ function setupHowtoStrip(toggleButton, stepsContainer, storageKey) {
     try { window.localStorage.setItem(storageKey, String(isHidden)); } catch (err) { /* Storage is optional. */ }
   });
   registerLanguageRefresher(update);
+}
+
+var myChecks = [];
+var refreshMyRealRate = null;
+
+function validMyCheckEntries(entries) {
+  if (!Array.isArray(entries)) return [];
+  return entries.filter(function (entry) {
+    return entry && Object.prototype.toString.call(entry) === "[object Object]" &&
+      typeof entry.timestamp === "number" && isFinite(entry.timestamp) &&
+      typeof entry.usd === "number" && isFinite(entry.usd) && entry.usd > 0 &&
+      typeof entry.pkr === "number" && isFinite(entry.pkr) && entry.pkr > 0 &&
+      typeof entry.impliedRate === "number" && isFinite(entry.impliedRate) &&
+      entry.impliedRate >= 100 && entry.impliedRate <= 1000;
+  }).map(function (entry) {
+    return { timestamp: entry.timestamp, usd: entry.usd, pkr: entry.pkr, impliedRate: entry.impliedRate };
+  }).sort(function (a, b) { return b.timestamp - a.timestamp; }).slice(0, 10);
+}
+
+try {
+  var savedMyChecks = window.localStorage.getItem("fq_my_checks");
+  if (savedMyChecks) myChecks = validMyCheckEntries(JSON.parse(savedMyChecks));
+} catch (err) { myChecks = []; }
+
+function saveMyCheck(payout) {
+  var entry = {
+    timestamp: Date.now(),
+    usd: payout.usd_expected,
+    pkr: payout.pkr_received,
+    impliedRate: payout.implied_rate
+  };
+  myChecks = validMyCheckEntries([entry].concat(myChecks)).slice(0, 10);
+  try { window.localStorage.setItem("fq_my_checks", JSON.stringify(myChecks)); } catch (err) { /* Storage is optional. */ }
+  if (typeof refreshMyRealRate === "function") refreshMyRealRate();
+}
+
+function clearSavedMyChecks() {
+  myChecks = [];
+  try { window.localStorage.removeItem("fq_my_checks"); } catch (err) { /* Storage is optional. */ }
+  if (typeof refreshMyRealRate === "function") refreshMyRealRate();
 }
 
 // Show one tab panel at a time. Quote is selected in the HTML by default.
@@ -557,6 +605,21 @@ var QR = (function () {
     return Math.round((gapPkr(expectedRate, usdWithdrawn, pkrReceived) / expectedPkr) * 10000) / 100;
   }
 
+  function myRealRate(list) {
+    if (!Array.isArray(list)) return null;
+    var validEntries = list.filter(function (entry) {
+      return entry && Object.prototype.toString.call(entry) === "[object Object]" &&
+        typeof entry.timestamp === "number" && isFinite(entry.timestamp) &&
+        typeof entry.usd === "number" && isFinite(entry.usd) && entry.usd > 0 &&
+        typeof entry.pkr === "number" && isFinite(entry.pkr) && entry.pkr > 0 &&
+        typeof entry.impliedRate === "number" && isFinite(entry.impliedRate) &&
+        entry.impliedRate >= 100 && entry.impliedRate <= 1000;
+    }).sort(function (a, b) { return b.timestamp - a.timestamp; }).slice(0, 5);
+    if (validEntries.length === 0) return null;
+    var total = validEntries.reduce(function (sum, entry) { return sum + entry.impliedRate; }, 0);
+    return Math.round((total / validEntries.length) * 100) / 100;
+  }
+
   // Known fields. Anything else is still checked for empty / non-numeric values.
   var FIELD_LABELS = {
     pkrWanted: "Rupees you want",
@@ -651,6 +714,7 @@ var QR = (function () {
     impliedRate: impliedRate,
     gapPkr: gapPkr,
     gapPct: gapPct,
+    myRealRate: myRealRate,
     validate: validate
   };
 })();
@@ -685,7 +749,9 @@ var QR_TEST_CASES = [
   { name: "validate: zero amount", expected: "error found", actual: function () { return QR.validate({ pkrWanted: 0, rate: 280, withdrawalFeeUsd: 3, serviceFeePct: 20 }).length ? "error found" : "no error"; } },
   { name: "validate: empty value", expected: "error found", actual: function () { return QR.validate({ pkrWanted: "", rate: 280, withdrawalFeeUsd: 3, serviceFeePct: 20 }).length ? "error found" : "no error"; } },
   { name: "shortcutQuote(100, 3, 20)", expected: 123.6, actual: function () { return QR.shortcutQuote(100, 3, 20); } },
-  { name: "shortcutShortfall(100, 3, 20)", expected: 4.12, actual: function () { return QR.shortcutShortfall(100, 3, 20); } }
+  { name: "shortcutShortfall(100, 3, 20)", expected: 4.12, actual: function () { return QR.shortcutShortfall(100, 3, 20); } },
+  { name: "myRealRate: average of 270 and 280", expected: 275, actual: function () { return QR.myRealRate([{ timestamp: 1, usd: 100, pkr: 27000, impliedRate: 270 }, { timestamp: 2, usd: 100, pkr: 28000, impliedRate: 280 }]); } },
+  { name: "myRealRate: empty list", expected: null, actual: function () { return QR.myRealRate([]); } }
 ];
 
 function qrTestValuesEqual(actual, expected) {
@@ -780,6 +846,8 @@ registerLanguageRefresher(renderFormulaCheck);
   var targetTotal = document.getElementById("target-total");
   var priceModeButtons = document.querySelectorAll(".price-mode-option");
   var rateInput = document.getElementById("usd-rate");
+  var useRealRateButton = document.getElementById("use-real-rate");
+  var realRateAverage = document.getElementById("real-rate-average");
   var serviceInput = document.getElementById("service-fee");
   var withdrawalInput = document.getElementById("withdrawal-fee");
   var otherInput = document.getElementById("other-fees");
@@ -1282,6 +1350,28 @@ registerLanguageRefresher(renderFormulaCheck);
     }
   }
 
+  function renderMyRealRateControl() {
+    var rate = QR.myRealRate(myChecks);
+    if (rate === null) {
+      useRealRateButton.hidden = true;
+      realRateAverage.hidden = true;
+      return;
+    }
+    useRealRateButton.textContent = t("quote.useRealRate", { rate: rate.toFixed(2) });
+    realRateAverage.textContent = t("quote.realRateAverage", { count: Math.min(5, myChecks.length) });
+    useRealRateButton.hidden = false;
+    realRateAverage.hidden = false;
+  }
+
+  refreshMyRealRate = renderMyRealRateControl;
+  useRealRateButton.addEventListener("click", function () {
+    var rate = QR.myRealRate(myChecks);
+    if (rate === null) return;
+    rateInput.value = rate.toFixed(2);
+    renderQuote();
+    scheduleLastInputSave();
+  });
+
   function formatRecentDate(timestamp) {
     var date = new Date(timestamp);
     var months = [t("months.jan"), t("months.feb"), t("months.mar"), t("months.apr"), t("months.may"), t("months.jun"), t("months.jul"), t("months.aug"), t("months.sep"), t("months.oct"), t("months.nov"), t("months.dec")];
@@ -1318,6 +1408,7 @@ registerLanguageRefresher(renderFormulaCheck);
 
   registerLanguageRefresher(function () {
     refreshMethodLabels();
+    renderMyRealRateControl();
     renderQuote();
     renderRecentQuotes();
     if (copyStatus.textContent) copyStatus.textContent = t("quote.copied");
@@ -1475,6 +1566,7 @@ registerLanguageRefresher(renderFormulaCheck);
   var gapLine = document.getElementById("payout-gap");
   var gapNote = document.getElementById("payout-gap-note");
   var saveButton = document.getElementById("save-payout-check");
+  var clearMyChecksButton = document.getElementById("clear-my-checks");
   var shareCheckbox = document.getElementById("share-payout-check");
   var saveMessage = document.getElementById("payout-save-message");
   var statsCard = document.getElementById("payout-stats");
@@ -1711,7 +1803,14 @@ registerLanguageRefresher(renderFormulaCheck);
     if (saveButton.disabled) return;
     saveButton.disabled = true;
     window.setTimeout(function () { saveButton.disabled = false; }, 3000);
-    if (!shareCheckbox.checked || !validPayout || resultCard.hidden) return;
+    if (!validPayout || resultCard.hidden) return;
+    saveMyCheck(validPayout);
+    if (!shareCheckbox.checked) {
+      saveMessageKey = "payout.savedDevice";
+      saveMessage.textContent = t(saveMessageKey);
+      saveMessage.hidden = false;
+      return;
+    }
     submitPayoutCheck({
       platform: validPayout.platform,
       withdrawal_method: validPayout.withdrawal_method,
@@ -1721,5 +1820,6 @@ registerLanguageRefresher(renderFormulaCheck);
       expected_rate: validPayout.expected_rate
     });
   });
+  clearMyChecksButton.addEventListener("click", clearSavedMyChecks);
   render();
 })();
