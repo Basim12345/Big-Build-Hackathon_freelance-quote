@@ -43,6 +43,14 @@ var TRANSLATIONS = {
     "quote.scenariosQuote": "Quote to charge",
     "quote.scenariosAmount": "Fee amount (USD)",
     "quote.scenariosNote": "Upwork's fee is set per contract and can range from 0% to 15%. Check the fee shown before you send a proposal.",
+    "compare.title": "Compare platforms",
+    "compare.platform": "Platform",
+    "compare.quote": "Quote to charge",
+    "compare.fees": "Total fees",
+    "compare.detail": "Comparison",
+    "compare.more": "Client pays ${amount} more than the direct price",
+    "compare.best": "Best for you",
+    "compare.note": "Uses each platform's default fees. Edit fees above to match your contract.",
     "quote.platform": "Platform",
     "quote.withdrawalMethod": "Withdrawal method",
     "quote.serviceFee": "Service fee %",
@@ -192,6 +200,14 @@ var TRANSLATIONS = {
     "quote.scenariosQuote": "Kitna quote karein",
     "quote.scenariosAmount": "Fee amount (USD)",
     "quote.scenariosNote": "Upwork ki fee har contract ke liye alag hoti hai aur 0% se 15% tak ho sakti hai. Proposal bhejne se pehle fee check karein.",
+    "compare.title": "Platforms ka muqabla",
+    "compare.platform": "Platform",
+    "compare.quote": "Kitna quote karein",
+    "compare.fees": "Total fees",
+    "compare.detail": "Muqabla",
+    "compare.more": "Client direct price se ${amount} zyada dega",
+    "compare.best": "Aap ke liye behtar",
+    "compare.note": "Har platform ki default fees use hoti hain. Apne contract ke mutabiq upar fees badlein.",
     "quote.platform": "Platform",
     "quote.withdrawalMethod": "Paise nikalne ka tareeqa",
     "quote.serviceFee": "Service fee %",
@@ -870,6 +886,8 @@ registerLanguageRefresher(renderFormulaCheck);
   var resultLine = document.getElementById("quote-line");
   var feeScenarios = document.getElementById("fee-scenarios");
   var feeScenariosBody = document.getElementById("fee-scenarios-body");
+  var platformCompare = document.getElementById("platform-compare");
+  var platformCompareBody = document.getElementById("platform-compare-body");
   var displayedQuote = 0;
   var quoteAnimationFrame = null;
   var copyButton = document.getElementById("copy-quote");
@@ -1264,6 +1282,8 @@ registerLanguageRefresher(renderFormulaCheck);
       resultCard.hidden = true;
       feeScenarios.hidden = true;
       feeScenariosBody.innerHTML = "";
+      platformCompare.hidden = true;
+      platformCompareBody.innerHTML = "";
       resultLine.textContent = "";
       currentQuote = null;
       copyButton.disabled = true;
@@ -1297,6 +1317,7 @@ registerLanguageRefresher(renderFormulaCheck);
     var parts = QR.breakdown(quote, withdrawalTotal, serviceInput.value, rateInput.value);
 
     renderFeeScenarios(netUsd, withdrawalTotal, Number(serviceInput.value));
+    renderPlatformCompare(netUsd);
 
     showAnimatedQuote(quote);
     resultCard.hidden = false;
@@ -1389,6 +1410,44 @@ registerLanguageRefresher(renderFormulaCheck);
       feeScenariosBody.appendChild(row);
     });
     feeScenarios.hidden = false;
+  }
+
+  function renderPlatformCompare(netUsd) {
+    platformCompareBody.innerHTML = "";
+    var upwork = findPlatform("upwork");
+    var fiverr = findPlatform("fiverr");
+    var direct = findPlatform("direct");
+    function methodFor(platform, key) {
+      for (var i = 0; i < platform.methods.length; i++) {
+        if (key === null || platform.methods[i].key === key) return platform.methods[i];
+      }
+      return platform.methods[0];
+    }
+    var options = [
+      { platform: upwork, method: methodFor(upwork, null) },
+      { platform: fiverr, method: methodFor(fiverr, "payoneer") },
+      { platform: direct, method: methodFor(direct, "direct_none") }
+    ];
+    var rows = options.map(function (option) {
+      var quote = QR.quoteUsd(netUsd, option.method.fee, option.platform.serviceFeePct);
+      return { platform: option.platform, quote: quote, fees: Math.round((quote - netUsd) * 100) / 100 };
+    });
+    var directQuote = rows.filter(function (row) { return row.platform.key === "direct"; })[0].quote;
+    var bestQuote = Math.min.apply(null, rows.map(function (row) { return row.quote; }));
+
+    rows.forEach(function (row) {
+      var tableRow = document.createElement("tr");
+      var detail = row.quote === bestQuote
+        ? t("compare.best")
+        : t("compare.more", { amount: (Math.round((row.quote - directQuote) * 100) / 100).toFixed(2) });
+      [row.platform.label, "$" + row.quote.toFixed(2), "$" + row.fees.toFixed(2), detail].forEach(function (value) {
+        var cell = document.createElement("td");
+        cell.textContent = value;
+        tableRow.appendChild(cell);
+      });
+      platformCompareBody.appendChild(tableRow);
+    });
+    platformCompare.hidden = false;
   }
 
   function renderMyRealRateControl() {
