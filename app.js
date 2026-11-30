@@ -124,6 +124,16 @@ var QR = (function () {
     return fromCents(Math.round((netCents + feeCents) / keepShare));
   }
 
+  function shortcutQuote(netUsd, withdrawalFeeUsd, feePct) {
+    return fromCents(Math.round((Number(netUsd) + Number(withdrawalFeeUsd)) * (1 + Number(feePct) / 100) * 100));
+  }
+
+  function shortcutShortfall(netUsd, withdrawalFeeUsd, feePct) {
+    var shortcut = shortcutQuote(netUsd, withdrawalFeeUsd, feePct);
+    var kept = (shortcut * (1 - Number(feePct) / 100)) - Number(withdrawalFeeUsd);
+    return fromCents(Math.round((Number(netUsd) - kept) * 100));
+  }
+
   // Split a client quote into platform fee, withdrawal fee, and what you keep.
   function breakdown(quoteUsdAmount, withdrawalFeeUsd, serviceFeePct, rate) {
     var quoteCents = toCents(quoteUsdAmount);
@@ -258,6 +268,8 @@ var QR = (function () {
   return {
     neededUsd: neededUsd,
     quoteUsd: quoteUsd,
+    shortcutQuote: shortcutQuote,
+    shortcutShortfall: shortcutShortfall,
     breakdown: breakdown,
     flatFeePercentOfPayout: flatFeePercentOfPayout,
     breakEvenPayout: breakEvenPayout,
@@ -296,7 +308,9 @@ var QR_TEST_CASES = [
   },
   { name: "validate: service fee 100", expected: "error found", actual: function () { return QR.validate({ pkrWanted: 28000, rate: 280, withdrawalFeeUsd: 3, serviceFeePct: 100 }).length ? "error found" : "no error"; } },
   { name: "validate: zero amount", expected: "error found", actual: function () { return QR.validate({ pkrWanted: 0, rate: 280, withdrawalFeeUsd: 3, serviceFeePct: 20 }).length ? "error found" : "no error"; } },
-  { name: "validate: empty value", expected: "error found", actual: function () { return QR.validate({ pkrWanted: "", rate: 280, withdrawalFeeUsd: 3, serviceFeePct: 20 }).length ? "error found" : "no error"; } }
+  { name: "validate: empty value", expected: "error found", actual: function () { return QR.validate({ pkrWanted: "", rate: 280, withdrawalFeeUsd: 3, serviceFeePct: 20 }).length ? "error found" : "no error"; } },
+  { name: "shortcutQuote(100, 3, 20)", expected: 123.6, actual: function () { return QR.shortcutQuote(100, 3, 20); } },
+  { name: "shortcutShortfall(100, 3, 20)", expected: 4.12, actual: function () { return QR.shortcutShortfall(100, 3, 20); } }
 ];
 
 function qrTestValuesEqual(actual, expected) {
@@ -401,6 +415,8 @@ function renderFormulaCheck() {
   var recentEmpty = document.getElementById("recent-empty");
   var clearHistoryButton = document.getElementById("clear-history");
   var breakdownCard = document.getElementById("breakdown-card");
+  var mistakeCard = document.getElementById("mistake-card");
+  var mistakeText = document.getElementById("mistake-text");
   var warning = document.getElementById("payout-warning");
   var currentQuote = null;
   var copyTimer = null;
@@ -688,6 +704,8 @@ function renderFormulaCheck() {
       currentQuote = null;
       copyButton.disabled = true;
       breakdownCard.hidden = true;
+      mistakeCard.hidden = true;
+      mistakeText.textContent = "";
       warning.hidden = true;
       warning.textContent = "";
       targetTotal.hidden = true;
@@ -722,6 +740,19 @@ function renderFormulaCheck() {
     setBreakdown("breakdown-receive-usd", "$" + parts.youReceiveUsd.toFixed(2));
     setBreakdown("breakdown-receive-pkr", "Rs " + parts.youReceivePkr.toLocaleString());
     breakdownCard.hidden = false;
+
+    var feePct = Number(serviceInput.value);
+    if (feePct > 0) {
+      var shortcut = QR.shortcutQuote(netUsd, withdrawalTotal, feePct);
+      var shortcutKeep = Math.round((shortcut * (1 - feePct / 100) - withdrawalTotal) * 100) / 100;
+      var shortfall = QR.shortcutShortfall(netUsd, withdrawalTotal, feePct);
+      var rupeeLoss = Math.round(shortfall * Number(rateInput.value));
+      mistakeText.textContent = "If you just add the fee " + feePct + "% on top, you would quote $" + shortcut.toFixed(2) + " and keep only $" + shortcutKeep.toFixed(2) + ". You lose $" + shortfall.toFixed(2) + " (Rs " + rupeeLoss.toLocaleString() + ") on this job.";
+      mistakeCard.hidden = false;
+    } else {
+      mistakeText.textContent = "";
+      mistakeCard.hidden = true;
+    }
 
     var pct = QR.flatFeePercentOfPayout(parts.afterPlatform, withdrawalTotal);
     if (withdrawalTotal > 0 && pct > 5) {

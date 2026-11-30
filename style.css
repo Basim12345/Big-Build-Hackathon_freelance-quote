@@ -321,6 +321,26 @@ main,
   font-size: 1.125rem;
 }
 
+.mistake-card {
+  margin-top: 0.75rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--amber) 30%, var(--white));
+  border-radius: 1rem;
+  background: var(--amber-background);
+  color: var(--charcoal);
+}
+
+.mistake-card h2 {
+  margin: 0 0 0.35rem;
+  font-family: Manrope, "Segoe UI", system-ui, sans-serif;
+  font-size: 1rem;
+}
+
+.mistake-card p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
 .breakdown-rows {
   margin: 0;
 }
