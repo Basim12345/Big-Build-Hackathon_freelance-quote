@@ -1,0 +1,28 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+
+# Secrets and environment files
+.env
+.env.*
+*.pem
+*.key
+secrets.*
+
+# Logs and temporary files
+*.log
+*.tmp
+npm-debug.log*
+
+# Dependencies and accidental package lock
+node_modules/
+package-lock.json
+
+# Local Supabase CLI state
+supabase/.temp/
