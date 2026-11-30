@@ -306,9 +306,17 @@ main,
   overflow-wrap: anywhere;
 }
 
-.copy-quote {
-  min-height: 44px;
+.quote-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
   margin-top: 0.5rem;
+}
+
+.quote-actions .copy-quote {
+  min-height: 44px;
+  margin-top: 0;
   padding: 0.5rem 1rem;
   border: 2px solid var(--lavender);
   border-radius: 0.75rem;

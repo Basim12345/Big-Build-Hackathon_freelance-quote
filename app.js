@@ -411,6 +411,7 @@ function renderFormulaCheck() {
   var displayedQuote = 0;
   var quoteAnimationFrame = null;
   var copyButton = document.getElementById("copy-quote");
+  var whatsappButton = document.getElementById("share-whatsapp");
   var copyStatus = document.getElementById("copy-status");
   var tryExampleButton = document.getElementById("try-example");
   var recentList = document.getElementById("recent-list");
@@ -694,6 +695,12 @@ function renderFormulaCheck() {
     }
   });
 
+  whatsappButton.addEventListener("click", function () {
+    if (currentQuote === null) return;
+    var text = "Hi, my price for this project is $" + currentQuote.toFixed(2) + ".";
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+  });
+
   function collectErrors() {
     var errors = [];
     if (priceMode === "total") {
@@ -739,6 +746,7 @@ function renderFormulaCheck() {
       resultLine.textContent = "";
       currentQuote = null;
       copyButton.disabled = true;
+      whatsappButton.hidden = true;
       breakdownCard.hidden = true;
       mistakeCard.hidden = true;
       mistakeText.textContent = "";
@@ -767,6 +775,7 @@ function renderFormulaCheck() {
     resultCard.hidden = false;
     currentQuote = quote;
     copyButton.disabled = false;
+    whatsappButton.hidden = false;
 
     setBreakdown("breakdown-client", "$" + parts.clientPays.toFixed(2));
     setBreakdown("breakdown-platform-usd", "$" + parts.platformFee.toFixed(2));
