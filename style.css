@@ -54,6 +54,49 @@ main,
   color: var(--charcoal);
 }
 
+.language-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.language-toggle button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 1px solid var(--lavender);
+  border-radius: 0.625rem;
+  background: var(--white);
+  color: var(--charcoal);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.language-toggle button[aria-pressed="true"] {
+  background: var(--lavender-dark);
+  color: var(--white);
+}
+
+.language-toggle button:hover {
+  background: var(--lavender);
+  color: var(--white);
+}
+
+.language-toggle button:active {
+  transform: translateY(1px);
+}
+
+.language-toggle button:focus-visible {
+  outline: 2px solid var(--charcoal);
+  outline-offset: 2px;
+}
+
 .tagline {
   margin: 0 0 1.5rem;
 }

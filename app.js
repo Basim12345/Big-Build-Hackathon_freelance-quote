@@ -15,6 +15,9 @@ var TRANSLATIONS = {
     "app.title": "Freelance Quote",
     "header.tagline": "Type the rupees you want to keep. Get the exact dollar price to quote.",
     "tabs.label": "Sections",
+    "language.label": "Language",
+    "language.english": "EN",
+    "language.romanUrdu": "Roman Urdu",
     "tabs.quote": "Quote",
     "tabs.payout": "Payout Check",
     "tabs.formula": "Formula Check",
@@ -128,10 +131,152 @@ var TRANSLATIONS = {
     "months.may": "May", "months.jun": "Jun", "months.jul": "Jul", "months.aug": "Aug",
     "months.sep": "Sep", "months.oct": "Oct", "months.nov": "Nov", "months.dec": "Dec",
     "history.am": "am", "history.pm": "pm"
+  },
+  // TODO: wording reviewed by a native speaker
+  ur: {
+    "app.title": "Freelance Quote",
+    "header.tagline": "Jitne rupees rakhne hain likhein. Quote ka sahi dollar amount dekhein.",
+    "tabs.label": "Sections",
+    "tabs.quote": "Quote",
+    "tabs.payout": "Payout Check",
+    "tabs.formula": "Formula Check",
+    "quote.tryExample": "Example dekhein",
+    "quote.priceModeLabel": "Apna target kaise set karna hai?",
+    "quote.totalRs": "Total Rs",
+    "quote.hoursRate": "Hours x Rs per hour",
+    "quote.rupeesWanted": "Mujhe kitne Rs chahiye",
+    "quote.hoursWorked": "Kitne hours kaam karunga",
+    "quote.targetHourlyRate": "Mera target Rs per hour",
+    "quote.bankRate": "Mere bank ka USD to PKR rate",
+    "quote.bankRateHint": "Pichli dafa bank ne jo rate diya tha, woh use karein",
+    "quote.platform": "Platform",
+    "quote.withdrawalMethod": "Paise nikalne ka tareeqa",
+    "quote.serviceFee": "Service fee %",
+    "quote.withdrawalFee": "Withdraw fee $",
+    "quote.otherFees": "Doosri fees $",
+    "quote.feeNote": "Fees badal sakti hain. Platform par check karein.",
+    "quote.totalWanted": "Aap total Rs {amount} rakhna chahte hain.",
+    "quote.result": "Itna quote karein: ${amount}",
+    "quote.copy": "Quote copy karein",
+    "quote.shareWhatsapp": "WhatsApp par share karein",
+    "quote.copied": "Copy ho gaya",
+    "quote.breakdownTitle": "Aap ke paas kya bachega",
+    "quote.clientPaysUsd": "Client dega (USD)",
+    "quote.platformFeeUsd": "Platform fee (USD)",
+    "quote.platformFeeRs": "Platform fee (Rs)",
+    "quote.withdrawalFeeUsd": "Withdraw fee (USD)",
+    "quote.withdrawalFeeRs": "Withdraw fee (Rs)",
+    "quote.youReceiveUsd": "Aap ko milenge (USD)",
+    "quote.youReceiveRs": "Aap ko milenge (Rs)",
+    "quote.mistakeTitle": "Aam ghalti check",
+    "quote.mistake": "Agar fee {pct}% seedha upar add karein, to quote ${quote} hoga aur sirf ${kept} bachenge. Is job par ${loss} (Rs {rupees}) ka nuksan hoga.",
+    "quote.batchJobs": "Kitni jobs ikatthi karni hain",
+    "quote.batchInvalid": "2 se 20 tak poora number likhein.",
+    "quote.batchSavings": "Alag alag {jobs} dafa withdraw karne ke bajaye ek dafa karein to {separate} x ${fee} = ${saving} (Rs {rupees}) bachenge.",
+    "quote.recentTitle": "Recent quotes",
+    "quote.clearHistory": "History saaf karein",
+    "quote.noQuotes": "Abhi koi quote nahi",
+    "quote.recentItem": "{date}: {platform}, Rs {rupees}, ${quote}",
+    "methods.toLocalBank": "local bank mein",
+    "methods.other": "Doosra",
+    "methods.otherTypeFee": "fee likhein",
+    "methods.noPlatformFee": "Platform fee nahi",
+    "methods.days": "din",
+    "methods.hours": "ghante",
+    "methods.paypalAvailability": "Pakistan mein shayad available na ho",
+    "errors.rupeesEmpty": "Rupees ka amount khaali hai.",
+    "errors.rupeesNumber": "Rupees ka amount number hona chahiye.",
+    "errors.rupeesPositive": "Rupees ka amount zero se zyada hona chahiye.",
+    "errors.hoursEmpty": "Kaam ke hours khaali hain.",
+    "errors.hoursNumber": "Hours number mein likhein.",
+    "errors.hoursPositive": "Hours zero se zyada hone chahiye.",
+    "errors.hourlyRateEmpty": "Rs per hour khaali hai.",
+    "errors.hourlyRateNumber": "Rs per hour number hona chahiye.",
+    "errors.hourlyRatePositive": "Rs per hour zero se zyada hona chahiye.",
+    "errors.rateEmpty": "Exchange rate khaali hai.",
+    "errors.rateNumber": "Exchange rate number hona chahiye.",
+    "errors.ratePositive": "Exchange rate zero se zyada hona chahiye.",
+    "errors.serviceFeeEmpty": "Service fee khaali hai.",
+    "errors.serviceFeeNumber": "Service fee number honi chahiye.",
+    "errors.serviceFeeRange": "Service fee 0 ya us se zyada, aur 100 se kam honi chahiye.",
+    "errors.withdrawalFeeEmpty": "Withdraw fee khaali hai.",
+    "errors.withdrawalFeeNumber": "Withdraw fee number honi chahiye.",
+    "errors.withdrawalFeeNegative": "Withdraw fee negative nahi ho sakti.",
+    "errors.otherFeesEmpty": "Doosri fees khaali hain.",
+    "errors.otherFeesNumber": "Doosri fees number mein honi chahiye.",
+    "errors.otherFeesNegative": "Doosri fees negative nahi ho sakti.",
+    "errors.generic": "Numbers check karke dobara try karein.",
+    "errors.everyField": "Har field mein number likhein.",
+    "payout.platform": "Platform",
+    "payout.withdrawalMethod": "Paise nikalne ka tareeqa",
+    "payout.usdWithdrawn": "Maine kitne USD withdraw kiye",
+    "payout.rupeesReceived": "Mere bank mein kitne Rs aaye",
+    "payout.expectedRate": "Mera expected rate (optional)",
+    "payout.rate": "Implied rate: {rate}",
+    "payout.less": "Aap ko expected se Rs {amount} kam mile ({pct}%)",
+    "payout.more": "Aap ko expected se Rs {amount} zyada mile ({pct}%)",
+    "payout.exact": "Bilkul expected jitna mila",
+    "payout.gapNote": "Is farq mein bank ka rate spread aur bank fees shamil hain.",
+    "payout.shareAnonymous": "Mere numbers anonymous share karein (naam ya contact nahi)",
+    "payout.save": "Ye check save karein",
+    "payout.savedLocal": "Sirf is device par save hua.",
+    "payout.offline": "Server se connection nahi hua. Online ho kar dobara try karein.",
+    "payout.usdPositive": "USD amount zero se zyada likhein.",
+    "payout.usdLimit": "USD withdrawal 100,000 ya is se kam honi chahiye.",
+    "payout.receivedPositive": "Mili hui amount zero se zyada likhein.",
+    "payout.expectedPositive": "Expected rate zero se zyada likhein, ya khaali chhor dein.",
+    "payout.expectedRange": "Expected rate 100 se 1000 ke darmiyan hona chahiye.",
+    "payout.numbersCheck": "Apne numbers check karein.",
+    "payout.smallPayoutWarning": "Is payout par flat fee {pct}% hai. 5% se kam rakhne ke liye ${amount} ya zyada withdraw karein.",
+    "payout.statsWithGap": "Is app ke {checks} users ke checks: average rate Rs {rate}, average gap {gap}%.",
+    "payout.statsWithoutGap": "Is app ke {checks} users ke checks: average rate Rs {rate}.",
+    "payout.smallSample": "Ye thore checks par based hai.",
+    "formula.resultsLabel": "Formula test results",
+    "formula.summaryPass": "Tamam {count} tests pass hue",
+    "formula.summaryFail": "{count} mein se {failed} tests fail hue",
+    "formula.test": "Test",
+    "formula.expected": "Expected",
+    "formula.actual": "Actual",
+    "formula.result": "Result",
+    "formula.pass": "PASS",
+    "formula.fail": "FAIL",
+    "formula.error": "error",
+    "formula.validationNote": "Validation rows mein 'error found' ka matlab hai app ne ghalat input theek se reject kiya.",
+    "formula.equation": "Quote = (aap ki chahiye amount + withdraw fee) ko (1 minus platform fee) se divide karein.",
+    "formula.example": "Example: aap ko $100 chahiye, withdraw fee $3 hai aur platform fee 20% hai. (100 + 3) / 0.8 = $128.75.",
+    "formula.upworkNote": "Upwork ke help page par bhi hai ke 10% fee par $20 net ke liye $22.22 quote hota hai.",
+    "footer.note": "Fees badal sakti hain. Platform par check karein. Anonymous, sirf numbers.",
+    "months.jan": "Jan", "months.feb": "Feb", "months.mar": "Mar", "months.apr": "Apr",
+    "months.may": "May", "months.jun": "Jun", "months.jul": "Jul", "months.aug": "Aug",
+    "months.sep": "Sep", "months.oct": "Oct", "months.nov": "Nov", "months.dec": "Dec",
+    "history.am": "am", "history.pm": "pm",
+    "language.label": "Language",
+    "language.english": "EN",
+    "language.romanUrdu": "Roman Urdu"
   }
 };
 
 var currentLanguage = "en";
+try {
+  var savedLanguage = window.localStorage.getItem("fq_lang");
+  if (savedLanguage === "ur" || savedLanguage === "en") currentLanguage = savedLanguage;
+} catch (err) { /* Language saving is optional. */ }
+var languageRefreshers = [];
+
+function registerLanguageRefresher(refresher) {
+  languageRefreshers.push(refresher);
+}
+
+function setLanguage(language) {
+  if (language !== "en" && language !== "ur") return;
+  currentLanguage = language;
+  try { window.localStorage.setItem("fq_lang", language); } catch (err) { /* Language saving is optional. */ }
+  applyLanguage();
+  Array.prototype.forEach.call(document.querySelectorAll("[data-language]"), function (button) {
+    button.setAttribute("aria-pressed", button.getAttribute("data-language") === currentLanguage ? "true" : "false");
+  });
+  languageRefreshers.forEach(function (refresher) { refresher(); });
+}
 
 function t(key, params, englishFallback) {
   var languageText = TRANSLATIONS[currentLanguage] && TRANSLATIONS[currentLanguage][key];
@@ -144,7 +289,7 @@ function t(key, params, englishFallback) {
 }
 
 function applyLanguage() {
-  document.documentElement.lang = currentLanguage;
+  document.documentElement.lang = currentLanguage === "ur" ? "ur-Latn" : "en";
   Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (element) {
     var key = element.getAttribute("data-i18n");
     element.textContent = t(key, null, element.textContent);
@@ -160,6 +305,10 @@ function applyLanguage() {
 }
 
 applyLanguage();
+Array.prototype.forEach.call(document.querySelectorAll("[data-language]"), function (button) {
+  button.setAttribute("aria-pressed", button.getAttribute("data-language") === currentLanguage ? "true" : "false");
+  button.addEventListener("click", function () { setLanguage(button.getAttribute("data-language")); });
+});
 
 // Show one tab panel at a time. Quote is selected in the HTML by default.
 (function () {
@@ -548,6 +697,8 @@ function renderFormulaCheck() {
   summary.className = "formula-summary " + (allPassed ? "formula-pass" : "formula-fail");
 }
 
+registerLanguageRefresher(renderFormulaCheck);
+
 /* ============================================================
    QUOTE
    Quote tab. Preset fees live only in QUOTE_CONFIG.
@@ -742,6 +893,13 @@ function renderFormulaCheck() {
     });
     methodSelect.selectedIndex = 0;
     applyWithdrawalFee(platform.methods[0]);
+  }
+
+  function refreshMethodLabels() {
+    var platform = findPlatform(selectedPlatformId);
+    Array.prototype.forEach.call(methodSelect.options, function (option, index) {
+      if (platform.methods[index]) option.textContent = withdrawalMethodLabel(platform.methods[index]);
+    });
   }
 
   // Switching platform restores that platform's service fee and first method.
@@ -1076,6 +1234,13 @@ function renderFormulaCheck() {
     });
   }
 
+  registerLanguageRefresher(function () {
+    refreshMethodLabels();
+    renderQuote();
+    renderRecentQuotes();
+    if (copyStatus.textContent) copyStatus.textContent = t("quote.copied");
+  });
+
   function loadRecentQuotes() {
     var raw = safeRead(STORAGE_KEYS.history);
     if (raw) {
@@ -1220,6 +1385,8 @@ function renderFormulaCheck() {
   var statsCard = document.getElementById("payout-stats");
   var statsText = document.getElementById("payout-stats-text");
   var smallSample = document.getElementById("payout-small-sample");
+  var cachedStatsData = null;
+  var saveMessageKey = null;
   if (!form || !platformGroup || !methodSelect) return;
 
   var selectedPlatformKey = QUOTE_CONFIG.defaultPlatform;
@@ -1256,6 +1423,7 @@ function renderFormulaCheck() {
   }
 
   function renderStats(data) {
+    cachedStatsData = data;
     var stats = Array.isArray(data) ? data[0] : data;
     if (!stats || typeof stats !== "object") {
       hideStats();
@@ -1335,10 +1503,21 @@ function renderFormulaCheck() {
     } catch (err) {
       var savedLocally = savePendingCheck(row);
       hideStats();
-      saveMessage.textContent = savedLocally ? t("payout.savedLocal") : t("payout.offline");
+      saveMessageKey = savedLocally ? "payout.savedLocal" : "payout.offline";
+      saveMessage.textContent = t(saveMessageKey);
       saveMessage.hidden = false;
     }
   }
+
+  registerLanguageRefresher(function () {
+    var activePlatform = findPlatform(selectedPlatformKey);
+    Array.prototype.forEach.call(methodSelect.options, function (option, index) {
+      if (activePlatform.methods[index]) option.textContent = withdrawalMethodLabel(activePlatform.methods[index]);
+    });
+    render();
+    if (!statsCard.hidden && cachedStatsData) renderStats(cachedStatsData);
+    if (!saveMessage.hidden && saveMessageKey) saveMessage.textContent = t(saveMessageKey);
+  });
 
   loadPayoutStatsOnOpen = loadPayoutStats;
 
