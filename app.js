@@ -10,6 +10,157 @@ try {
   supabaseClient = null;
 }
 
+var TRANSLATIONS = {
+  en: {
+    "app.title": "Freelance Quote",
+    "header.tagline": "Type the rupees you want to keep. Get the exact dollar price to quote.",
+    "tabs.label": "Sections",
+    "tabs.quote": "Quote",
+    "tabs.payout": "Payout Check",
+    "tabs.formula": "Formula Check",
+    "quote.tryExample": "Try an example",
+    "quote.priceModeLabel": "How do you want to set your target?",
+    "quote.totalRs": "Total Rs",
+    "quote.hoursRate": "Hours x Rs per hour",
+    "quote.rupeesWanted": "Rs I want to keep",
+    "quote.hoursWorked": "Hours I will work",
+    "quote.targetHourlyRate": "My target Rs per hour",
+    "quote.bankRate": "My bank's USD to PKR rate",
+    "quote.bankRateHint": "Use the rate your bank gave you last time",
+    "quote.platform": "Platform",
+    "quote.withdrawalMethod": "Withdrawal method",
+    "quote.serviceFee": "Service fee %",
+    "quote.withdrawalFee": "Withdrawal fee $",
+    "quote.otherFees": "Other fees $",
+    "quote.feeNote": "Fees change. Check the platform.",
+    "quote.totalWanted": "You want to keep Rs {amount} in total.",
+    "quote.result": "Quote this: ${amount}",
+    "quote.copy": "Copy quote",
+    "quote.shareWhatsapp": "Share on WhatsApp",
+    "quote.copied": "Copied",
+    "quote.breakdownTitle": "What you keep",
+    "quote.clientPaysUsd": "Client pays (USD)",
+    "quote.platformFeeUsd": "Platform fee (USD)",
+    "quote.platformFeeRs": "Platform fee (Rs)",
+    "quote.withdrawalFeeUsd": "Withdrawal fee (USD)",
+    "quote.withdrawalFeeRs": "Withdrawal fee (Rs)",
+    "quote.youReceiveUsd": "You receive (USD)",
+    "quote.youReceiveRs": "You receive (Rs)",
+    "quote.mistakeTitle": "Common mistake check",
+    "quote.mistake": "If you just add the fee {pct}% on top, you would quote ${quote} and keep only ${kept}. You lose ${loss} (Rs {rupees}) on this job.",
+    "quote.batchJobs": "Jobs to batch",
+    "quote.batchInvalid": "Enter a whole number from 2 to 20.",
+    "quote.batchSavings": "Withdrawing once instead of {jobs} separate times saves {separate} x ${fee} = ${saving} (Rs {rupees}).",
+    "quote.recentTitle": "Recent quotes",
+    "quote.clearHistory": "Clear history",
+    "quote.noQuotes": "No quotes yet",
+    "quote.recentItem": "{date}: {platform}, Rs {rupees}, ${quote}",
+    "methods.toLocalBank": "to local bank",
+    "methods.other": "Other",
+    "methods.otherTypeFee": "type fee",
+    "methods.noPlatformFee": "No platform fee",
+    "methods.days": "days",
+    "methods.hours": "hours",
+    "methods.paypalAvailability": "may not be available in Pakistan",
+    "errors.rupeesEmpty": "Rupees you want is empty.",
+    "errors.rupeesNumber": "Rupees you want must be a number.",
+    "errors.rupeesPositive": "Rupees you want must be greater than zero.",
+    "errors.hoursEmpty": "Hours I will work is empty.",
+    "errors.hoursNumber": "Hours I will work must be a number.",
+    "errors.hoursPositive": "Hours I will work must be greater than zero.",
+    "errors.hourlyRateEmpty": "My target Rs per hour is empty.",
+    "errors.hourlyRateNumber": "My target Rs per hour must be a number.",
+    "errors.hourlyRatePositive": "My target Rs per hour must be greater than zero.",
+    "errors.rateEmpty": "Exchange rate is empty.",
+    "errors.rateNumber": "Exchange rate must be a number.",
+    "errors.ratePositive": "Exchange rate must be greater than zero.",
+    "errors.serviceFeeEmpty": "Service fee is empty.",
+    "errors.serviceFeeNumber": "Service fee must be a number.",
+    "errors.serviceFeeRange": "Service fee must be at least 0 and below 100.",
+    "errors.withdrawalFeeEmpty": "Withdrawal fee is empty.",
+    "errors.withdrawalFeeNumber": "Withdrawal fee must be a number.",
+    "errors.withdrawalFeeNegative": "Withdrawal fee cannot be negative.",
+    "errors.otherFeesEmpty": "Other fees is empty.",
+    "errors.otherFeesNumber": "Other fees must be a number.",
+    "errors.otherFeesNegative": "Other fees cannot be negative.",
+    "errors.generic": "Check the numbers and try again.",
+    "errors.everyField": "Enter numbers in every field.",
+    "payout.platform": "Platform",
+    "payout.withdrawalMethod": "Withdrawal method",
+    "payout.usdWithdrawn": "USD I withdrew",
+    "payout.rupeesReceived": "Rs that reached my bank",
+    "payout.expectedRate": "The rate I expected (optional)",
+    "payout.rate": "Implied rate: {rate}",
+    "payout.less": "You received Rs {amount} less than expected ({pct}%)",
+    "payout.more": "You received Rs {amount} more than expected ({pct}%)",
+    "payout.exact": "Exactly as expected",
+    "payout.gapNote": "This gap includes the bank's rate spread and any bank fees.",
+    "payout.shareAnonymous": "Share my numbers anonymously (no name, no contact)",
+    "payout.save": "Save this check",
+    "payout.savedLocal": "Saved on this device only.",
+    "payout.offline": "Couldn't reach the server. Try again when you're online.",
+    "payout.usdPositive": "Enter a USD amount greater than zero.",
+    "payout.usdLimit": "USD withdrawn must be 100,000 or less.",
+    "payout.receivedPositive": "Enter an amount received greater than zero.",
+    "payout.expectedPositive": "Enter an expected rate greater than zero, or leave it empty.",
+    "payout.expectedRange": "Expected rate must be between 100 and 1000.",
+    "payout.numbersCheck": "Please check your numbers.",
+    "payout.smallPayoutWarning": "This flat fee takes {pct}% of this payout. Withdraw ${amount} or more to keep it under 5%.",
+    "payout.statsWithGap": "From {checks} checks by users of this app: average rate Rs {rate}, average gap {gap}%.",
+    "payout.statsWithoutGap": "From {checks} checks by users of this app: average rate Rs {rate}.",
+    "payout.smallSample": "Based on a small number of checks.",
+    "formula.resultsLabel": "Formula test results",
+    "formula.summaryPass": "All {count} tests passed",
+    "formula.summaryFail": "{failed} of {count} tests failed",
+    "formula.test": "Test",
+    "formula.expected": "Expected",
+    "formula.actual": "Actual",
+    "formula.result": "Result",
+    "formula.pass": "PASS",
+    "formula.fail": "FAIL",
+    "formula.error": "error",
+    "formula.validationNote": "For validation rows, 'error found' means the app correctly rejected bad input.",
+    "formula.equation": "Quote = (money you need + withdrawal fee) divided by (1 minus the platform fee).",
+    "formula.example": "Example: you want $100, the withdrawal fee is $3 and the platform fee is 20%. (100 + 3) / 0.8 = $128.75.",
+    "formula.upworkNote": "Upwork's own help page shows that $20 net at a 10% fee equals $22.22.",
+    "footer.note": "Fees change. Check the platform. Anonymous, numbers only.",
+    "months.jan": "Jan", "months.feb": "Feb", "months.mar": "Mar", "months.apr": "Apr",
+    "months.may": "May", "months.jun": "Jun", "months.jul": "Jul", "months.aug": "Aug",
+    "months.sep": "Sep", "months.oct": "Oct", "months.nov": "Nov", "months.dec": "Dec",
+    "history.am": "am", "history.pm": "pm"
+  }
+};
+
+var currentLanguage = "en";
+
+function t(key, params, englishFallback) {
+  var languageText = TRANSLATIONS[currentLanguage] && TRANSLATIONS[currentLanguage][key];
+  var englishText = TRANSLATIONS.en[key];
+  var text = typeof languageText === "string" ? languageText : englishText;
+  if (typeof text !== "string") text = typeof englishFallback === "string" ? englishFallback : "";
+  return text.replace(/\{([a-zA-Z0-9_]+)\}/g, function (match, name) {
+    return params && Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match;
+  });
+}
+
+function applyLanguage() {
+  document.documentElement.lang = currentLanguage;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (element) {
+    var key = element.getAttribute("data-i18n");
+    element.textContent = t(key, null, element.textContent);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-placeholder]"), function (element) {
+    var key = element.getAttribute("data-i18n-placeholder");
+    element.setAttribute("placeholder", t(key, null, element.getAttribute("placeholder") || ""));
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-aria]"), function (element) {
+    var key = element.getAttribute("data-i18n-aria");
+    element.setAttribute("aria-label", t(key, null, element.getAttribute("aria-label") || ""));
+  });
+}
+
+applyLanguage();
+
 // Show one tab panel at a time. Quote is selected in the HTML by default.
 (function () {
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
@@ -77,22 +228,33 @@ var QUOTE_CONFIG = {
   },
   platforms: [
     { key: "upwork", label: "Upwork", serviceFeePct: 10, methods: [
-      { key: "upwork_local_bank", label: "Direct to local bank ($0.99)", fee: 0.99 },
-      { key: "other", label: "Other (type fee)", custom: true }
+      { key: "upwork_local_bank", fee: 0.99 },
+      { key: "other", custom: true }
     ] },
     { key: "fiverr", label: "Fiverr", serviceFeePct: 20, methods: [
-      { key: "payoneer", label: "Payoneer to local bank ($3)", fee: 3 },
-      { key: "revenue_card_2d", label: "Revenue Card, 2 days ($1)", fee: 1 },
-      { key: "revenue_card_2h", label: "Revenue Card, 2 hours ($3)", fee: 3 },
-      { key: "paypal", label: "PayPal ($0, may not be available in Pakistan)", fee: 0 },
-      { key: "other", label: "Other (type fee)", custom: true }
+      { key: "payoneer", fee: 3 },
+      { key: "revenue_card_2d", fee: 1 },
+      { key: "revenue_card_2h", fee: 3 },
+      { key: "paypal", fee: 0 },
+      { key: "other", custom: true }
     ] },
     { key: "direct", label: "Direct", serviceFeePct: 0, methods: [
-      { key: "direct_none", label: "No platform fee", fee: 0 },
-      { key: "other", label: "Other (type fee)", custom: true }
+      { key: "direct_none", fee: 0 },
+      { key: "other", custom: true }
     ] }
   ]
 };
+
+function withdrawalMethodLabel(method) {
+  var fee = "$" + String(method.fee);
+  if (method.key === "upwork_local_bank") return "Direct " + t("methods.toLocalBank") + " (" + fee + ")";
+  if (method.key === "payoneer") return "Payoneer " + t("methods.toLocalBank") + " (" + fee + ")";
+  if (method.key === "revenue_card_2d") return "Revenue Card, 2 " + t("methods.days") + " (" + fee + ")";
+  if (method.key === "revenue_card_2h") return "Revenue Card, 2 " + t("methods.hours") + " (" + fee + ")";
+  if (method.key === "paypal") return "PayPal (" + fee + ", " + t("methods.paypalAvailability") + ")";
+  if (method.key === "direct_none") return t("methods.noPlatformFee");
+  return t("methods.other") + " (" + t("methods.otherTypeFee") + ")";
+}
 
 /* ============================================================
    ENGINE
@@ -364,12 +526,12 @@ function renderFormulaCheck() {
       actual = test.actual();
       passed = qrTestValuesEqual(actual, test.expected);
     } catch (err) {
-      actual = "error";
+      actual = t("formula.error");
     }
     if (passed) passedCount++;
 
     var row = document.createElement("tr");
-    [test.name, formatQrTestValue(test.expected), formatQrTestValue(actual), passed ? "PASS" : "FAIL"].forEach(function (value, index) {
+    [test.name, formatQrTestValue(test.expected), formatQrTestValue(actual), passed ? t("formula.pass") : t("formula.fail")].forEach(function (value, index) {
       var cell = document.createElement(index === 0 ? "th" : "td");
       if (index === 0) cell.setAttribute("scope", "row");
       cell.textContent = value;
@@ -381,8 +543,8 @@ function renderFormulaCheck() {
 
   var allPassed = passedCount === QR_TEST_CASES.length;
   summary.textContent = allPassed
-    ? "All " + QR_TEST_CASES.length + " tests passed"
-    : (QR_TEST_CASES.length - passedCount) + " of " + QR_TEST_CASES.length + " tests failed";
+    ? t("formula.summaryPass", { count: QR_TEST_CASES.length })
+    : t("formula.summaryFail", { failed: QR_TEST_CASES.length - passedCount, count: QR_TEST_CASES.length });
   summary.className = "formula-summary " + (allPassed ? "formula-pass" : "formula-fail");
 }
 
@@ -575,7 +737,7 @@ function renderFormulaCheck() {
     platform.methods.forEach(function (method, index) {
       var option = document.createElement("option");
       option.value = String(index);
-      option.textContent = method.label;
+      option.textContent = withdrawalMethodLabel(method);
       methodSelect.appendChild(option);
     });
     methodSelect.selectedIndex = 0;
@@ -619,6 +781,35 @@ function renderFormulaCheck() {
     });
   }
 
+  function translateQuoteError(message) {
+    var errorKeys = {
+      "Rupees you want is empty.": "errors.rupeesEmpty",
+      "Rupees you want must be a number.": "errors.rupeesNumber",
+      "Rupees you want must be greater than zero.": "errors.rupeesPositive",
+      "Hours I will work is empty.": "errors.hoursEmpty",
+      "Hours I will work must be a number.": "errors.hoursNumber",
+      "Hours I will work must be greater than zero.": "errors.hoursPositive",
+      "My target Rs per hour is empty.": "errors.hourlyRateEmpty",
+      "My target Rs per hour must be a number.": "errors.hourlyRateNumber",
+      "My target Rs per hour must be greater than zero.": "errors.hourlyRatePositive",
+      "Exchange rate is empty.": "errors.rateEmpty",
+      "Exchange rate must be a number.": "errors.rateNumber",
+      "Exchange rate must be greater than zero.": "errors.ratePositive",
+      "Service fee is empty.": "errors.serviceFeeEmpty",
+      "Service fee must be a number.": "errors.serviceFeeNumber",
+      "Service fee must be at least 0 and below 100.": "errors.serviceFeeRange",
+      "Withdrawal fee is empty.": "errors.withdrawalFeeEmpty",
+      "Withdrawal fee must be a number.": "errors.withdrawalFeeNumber",
+      "Withdrawal fee cannot be negative.": "errors.withdrawalFeeNegative",
+      "Other fees is empty.": "errors.otherFeesEmpty",
+      "Other fees must be a number.": "errors.otherFeesNumber",
+      "Other fees cannot be negative.": "errors.otherFeesNegative",
+      "Check the numbers and try again.": "errors.generic",
+      "Enter numbers in every field.": "errors.everyField"
+    };
+    return t(errorKeys[message] || "errors.generic", null, message);
+  }
+
   function wantedAmount() {
     if (priceMode === "total") return pkrInput.value;
     return Number(hoursInput.value) * Number(hourlyRateInput.value);
@@ -636,7 +827,7 @@ function renderFormulaCheck() {
     var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion || typeof window.requestAnimationFrame !== "function") {
       displayedQuote = quote;
-      resultLine.textContent = "Quote this: $" + quote.toFixed(2);
+      resultLine.textContent = t("quote.result", { amount: quote.toFixed(2) });
       return;
     }
 
@@ -647,7 +838,7 @@ function renderFormulaCheck() {
       var progress = Math.min((timestamp - startTime) / 400, 1);
       var eased = 1 - Math.pow(1 - progress, 3);
       displayedQuote = Math.round((startValue + (quote - startValue) * eased) * 100) / 100;
-      resultLine.textContent = "Quote this: $" + displayedQuote.toFixed(2);
+      resultLine.textContent = t("quote.result", { amount: displayedQuote.toFixed(2) });
       if (progress < 1) {
         quoteAnimationFrame = window.requestAnimationFrame(animate);
       } else {
@@ -673,7 +864,7 @@ function renderFormulaCheck() {
   }
 
   function showCopied() {
-    copyStatus.textContent = "Copied";
+    copyStatus.textContent = t("quote.copied");
     copyStatus.classList.add("copied");
     if (copyTimer) window.clearTimeout(copyTimer);
     copyTimer = window.setTimeout(function () {
@@ -732,7 +923,7 @@ function renderFormulaCheck() {
     if (showErrors) {
       errors.forEach(function (message) {
         var item = document.createElement("li");
-        item.textContent = message;
+        item.textContent = translateQuoteError(message);
         errorList.appendChild(item);
       });
       errorList.hidden = false;
@@ -767,7 +958,7 @@ function renderFormulaCheck() {
 
     var pkrWanted = Number(wantedAmount());
     if (priceMode === "hourly") {
-      targetTotal.textContent = "You want to keep Rs " + pkrWanted.toLocaleString(undefined, { maximumFractionDigits: 2 }) + " in total.";
+      targetTotal.textContent = t("quote.totalWanted", { amount: pkrWanted.toLocaleString(undefined, { maximumFractionDigits: 2 }) });
       targetTotal.hidden = false;
     } else {
       targetTotal.hidden = true;
@@ -800,7 +991,13 @@ function renderFormulaCheck() {
       var shortcutKeep = Math.round((shortcut * (1 - feePct / 100) - withdrawalTotal) * 100) / 100;
       var shortfall = QR.shortcutShortfall(netUsd, withdrawalTotal, feePct);
       var rupeeLoss = Math.round(shortfall * Number(rateInput.value));
-      mistakeText.textContent = "If you just add the fee " + feePct + "% on top, you would quote $" + shortcut.toFixed(2) + " and keep only $" + shortcutKeep.toFixed(2) + ". You lose $" + shortfall.toFixed(2) + " (Rs " + rupeeLoss.toLocaleString() + ") on this job.";
+      mistakeText.textContent = t("quote.mistake", {
+        pct: feePct,
+        quote: shortcut.toFixed(2),
+        kept: shortcutKeep.toFixed(2),
+        loss: shortfall.toFixed(2),
+        rupees: rupeeLoss.toLocaleString()
+      });
       mistakeCard.hidden = false;
     } else {
       mistakeText.textContent = "";
@@ -809,7 +1006,7 @@ function renderFormulaCheck() {
 
     var pct = QR.flatFeePercentOfPayout(parts.afterPlatform, withdrawalTotal);
     if (withdrawalTotal > 0 && pct > 5) {
-      warning.textContent = "This flat fee takes " + pct.toFixed(2) + "% of this payout. Withdraw $" + QR.breakEvenPayout(withdrawalTotal).toFixed(2) + " or more to keep it under 5%.";
+      warning.textContent = t("payout.smallPayoutWarning", { pct: pct.toFixed(2), amount: QR.breakEvenPayout(withdrawalTotal).toFixed(2) });
       warning.hidden = false;
     } else {
       warning.textContent = "";
@@ -824,7 +1021,13 @@ function renderFormulaCheck() {
         batchCountError.hidden = true;
         var feeSaving = Math.round((batchCount - 1) * Math.round(withdrawalTotal * 100)) / 100;
         var pkrSaving = Math.round(feeSaving * Number(rateInput.value));
-        batchSavingsLine.textContent = "Withdrawing once instead of " + batchCount + " separate times saves " + (batchCount - 1) + " x $" + withdrawalTotal.toFixed(2) + " = $" + feeSaving.toFixed(2) + " (Rs " + pkrSaving.toLocaleString() + ").";
+        batchSavingsLine.textContent = t("quote.batchSavings", {
+          jobs: batchCount,
+          separate: batchCount - 1,
+          fee: withdrawalTotal.toFixed(2),
+          saving: feeSaving.toFixed(2),
+          rupees: pkrSaving.toLocaleString()
+        });
         batchSavingsLine.hidden = false;
       } else {
         batchCountError.hidden = false;
@@ -841,9 +1044,9 @@ function renderFormulaCheck() {
 
   function formatRecentDate(timestamp) {
     var date = new Date(timestamp);
-    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var months = [t("months.jan"), t("months.feb"), t("months.mar"), t("months.apr"), t("months.may"), t("months.jun"), t("months.jul"), t("months.aug"), t("months.sep"), t("months.oct"), t("months.nov"), t("months.dec")];
     var hour = date.getHours();
-    var suffix = hour >= 12 ? "pm" : "am";
+    var suffix = hour >= 12 ? t("history.pm") : t("history.am");
     hour = hour % 12 || 12;
     var minute = String(date.getMinutes()).padStart(2, "0");
     return date.getDate() + " " + months[date.getMonth()] + ", " + hour + ":" + minute + " " + suffix;
@@ -863,7 +1066,12 @@ function renderFormulaCheck() {
     recentQuotes.forEach(function (entry) {
       var item = document.createElement("li");
       var platform = findPlatform(entry.platform);
-      item.textContent = formatRecentDate(entry.timestamp) + ": " + platform.label + ", Rs " + entry.pkrWanted.toLocaleString() + ", $" + entry.quoteUsd.toFixed(2);
+      item.textContent = t("quote.recentItem", {
+        date: formatRecentDate(entry.timestamp),
+        platform: platform.label,
+        rupees: entry.pkrWanted.toLocaleString(),
+        quote: entry.quoteUsd.toFixed(2)
+      });
       recentList.appendChild(item);
     });
   }
@@ -1030,7 +1238,7 @@ function renderFormulaCheck() {
     platform.methods.forEach(function (method) {
       var option = document.createElement("option");
       option.value = method.key;
-      option.textContent = method.label;
+      option.textContent = withdrawalMethodLabel(method);
       methodSelect.appendChild(option);
     });
   }
@@ -1060,7 +1268,7 @@ function renderFormulaCheck() {
       hideStats();
       return;
     }
-    var message = "From " + checks.toLocaleString() + " checks by users of this app: average rate Rs " + averageRate.toFixed(2);
+    var statsParams = { checks: checks.toLocaleString(), rate: averageRate.toFixed(2) };
     var gapValue = stats.avg_gap_pct;
     if (gapValue !== null && gapValue !== undefined) {
       var averageGap = numericStat(gapValue);
@@ -1068,10 +1276,11 @@ function renderFormulaCheck() {
         hideStats();
         return;
       }
-      message += ", average gap " + averageGap.toFixed(2) + "%";
+      statsParams.gap = averageGap.toFixed(2);
     }
-    message += ".";
-    statsText.textContent = message;
+    statsText.textContent = gapValue === null || gapValue === undefined
+      ? t("payout.statsWithoutGap", statsParams)
+      : t("payout.statsWithGap", statsParams);
     smallSample.hidden = checks >= 30;
     statsCard.hidden = false;
   }
@@ -1126,7 +1335,7 @@ function renderFormulaCheck() {
     } catch (err) {
       var savedLocally = savePendingCheck(row);
       hideStats();
-      saveMessage.textContent = savedLocally ? "Saved on this device only." : "Couldn't reach the server. Try again when you're online.";
+      saveMessage.textContent = savedLocally ? t("payout.savedLocal") : t("payout.offline");
       saveMessage.hidden = false;
     }
   }
@@ -1152,14 +1361,14 @@ function renderFormulaCheck() {
     var expected = expectedText === "" ? null : Number(expectedText);
     var errors = [];
 
-    if (usdInput.value.trim() === "" || !isFinite(usd) || usd <= 0) errors.push("Enter a USD amount greater than zero.");
-    else if (usd > 100000) errors.push("USD withdrawn must be 100,000 or less.");
-    if (pkrInput.value.trim() === "" || !isFinite(pkr) || pkr <= 0) errors.push("Enter an amount received greater than zero.");
-    if (expected !== null && (!isFinite(expected) || expected <= 0)) errors.push("Enter an expected rate greater than zero, or leave it empty.");
-    if (expected !== null && isFinite(expected) && expected > 0 && (expected < 100 || expected > 1000)) errors.push("Expected rate must be between 100 and 1000.");
+    if (usdInput.value.trim() === "" || !isFinite(usd) || usd <= 0) errors.push(t("payout.usdPositive"));
+    else if (usd > 100000) errors.push(t("payout.usdLimit"));
+    if (pkrInput.value.trim() === "" || !isFinite(pkr) || pkr <= 0) errors.push(t("payout.receivedPositive"));
+    if (expected !== null && (!isFinite(expected) || expected <= 0)) errors.push(t("payout.expectedPositive"));
+    if (expected !== null && isFinite(expected) && expected > 0 && (expected < 100 || expected > 1000)) errors.push(t("payout.expectedRange"));
 
     var implied = errors.length === 0 ? QR.impliedRate(pkr, usd) : NaN;
-    if (errors.length === 0 && (implied < 100 || implied > 1000)) errors.push("Please check your numbers.");
+    if (errors.length === 0 && (implied < 100 || implied > 1000)) errors.push(t("payout.numbersCheck"));
 
     errorList.innerHTML = "";
     if (touched && errors.length) {
@@ -1178,7 +1387,7 @@ function renderFormulaCheck() {
       return;
     }
 
-    rateLine.textContent = "Implied rate: " + implied.toFixed(2);
+    rateLine.textContent = t("payout.rate", { rate: implied.toFixed(2) });
     if (expected === null) {
       gapLine.textContent = "";
       gapLine.hidden = true;
@@ -1187,11 +1396,11 @@ function renderFormulaCheck() {
       var gap = QR.gapPkr(expected, usd, pkr);
       var pct = QR.gapPct(expected, usd, pkr);
       if (gap > 0) {
-        gapLine.textContent = "You received Rs " + Math.abs(gap).toLocaleString(undefined, { maximumFractionDigits: 2 }) + " less than expected (" + pct.toFixed(2) + "%)";
+        gapLine.textContent = t("payout.less", { amount: Math.abs(gap).toLocaleString(undefined, { maximumFractionDigits: 2 }), pct: pct.toFixed(2) });
       } else if (gap < 0) {
-        gapLine.textContent = "You received Rs " + Math.abs(gap).toLocaleString(undefined, { maximumFractionDigits: 2 }) + " more than expected (" + Math.abs(pct).toFixed(2) + "%)";
+        gapLine.textContent = t("payout.more", { amount: Math.abs(gap).toLocaleString(undefined, { maximumFractionDigits: 2 }), pct: Math.abs(pct).toFixed(2) });
       } else {
-        gapLine.textContent = "Exactly as expected";
+        gapLine.textContent = t("payout.exact");
       }
       gapLine.hidden = false;
       gapNote.hidden = false;

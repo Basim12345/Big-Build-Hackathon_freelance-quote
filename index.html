@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Fee calculator for Pakistani freelancers. Know the exact dollar price to quote.">
   <meta name="theme-color" content="#8875E8">
-  <title>Freelance Quote</title>
+  <title data-i18n="app.title">Freelance Quote</title>
   <meta property="og:title" content="FreelanceQuote">
   <meta property="og:description" content="Fee calculator for Pakistani freelancers. Know the exact dollar price to quote.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%26%23x1F4B8%3B%3C/text%3E%3C/svg%3E">
@@ -16,75 +16,75 @@
 </head>
 <body>
   <header class="site-header">
-    <h1 class="brand">Freelance Quote</h1>
-    <p class="tagline">Type the rupees you want to keep. Get the exact dollar price to quote.</p>
+    <h1 class="brand" data-i18n="app.title">Freelance Quote</h1>
+    <p class="tagline" data-i18n="header.tagline">Type the rupees you want to keep. Get the exact dollar price to quote.</p>
   </header>
 
   <main>
-    <div class="tabs" role="tablist" aria-label="Sections">
-      <button type="button" class="tab" role="tab" id="tab-quote" aria-controls="panel-quote" aria-selected="true" tabindex="0">Quote</button>
-      <button type="button" class="tab" role="tab" id="tab-payout" aria-controls="panel-payout" aria-selected="false" tabindex="-1">Payout Check</button>
-      <button type="button" class="tab" role="tab" id="tab-formula" aria-controls="panel-formula" aria-selected="false" tabindex="-1">Formula Check</button>
+    <div class="tabs" role="tablist" aria-label="Sections" data-i18n-aria="tabs.label">
+      <button type="button" class="tab" role="tab" id="tab-quote" aria-controls="panel-quote" aria-selected="true" tabindex="0" data-i18n="tabs.quote">Quote</button>
+      <button type="button" class="tab" role="tab" id="tab-payout" aria-controls="panel-payout" aria-selected="false" tabindex="-1" data-i18n="tabs.payout">Payout Check</button>
+      <button type="button" class="tab" role="tab" id="tab-formula" aria-controls="panel-formula" aria-selected="false" tabindex="-1" data-i18n="tabs.formula">Formula Check</button>
     </div>
 
     <section class="card panel" id="panel-quote" role="tabpanel" aria-labelledby="tab-quote" tabindex="0">
       <form id="quote-form" novalidate>
-        <button type="button" class="try-example" id="try-example">Try an example</button>
+        <button type="button" class="try-example" id="try-example" data-i18n="quote.tryExample">Try an example</button>
         <div class="field">
-          <span class="field-label" id="price-mode-label">How do you want to set your target?</span>
+          <span class="field-label" id="price-mode-label" data-i18n="quote.priceModeLabel">How do you want to set your target?</span>
           <div class="price-mode-toggle" role="group" aria-labelledby="price-mode-label">
-            <button type="button" class="price-mode-option" data-price-mode="total" aria-pressed="true">Total Rs</button>
-            <button type="button" class="price-mode-option" data-price-mode="hourly" aria-pressed="false">Hours x Rs per hour</button>
+            <button type="button" class="price-mode-option" data-price-mode="total" aria-pressed="true" data-i18n="quote.totalRs">Total Rs</button>
+            <button type="button" class="price-mode-option" data-price-mode="hourly" aria-pressed="false" data-i18n="quote.hoursRate">Hours x Rs per hour</button>
           </div>
         </div>
 
         <div class="field">
-          <label for="pkr-wanted">Rs I want to keep</label>
+          <label for="pkr-wanted" data-i18n="quote.rupeesWanted">Rs I want to keep</label>
           <input id="pkr-wanted" type="number" inputmode="decimal" step="any">
         </div>
 
         <div class="field" id="hourly-target-fields" hidden>
-          <label for="hours-worked">Hours I will work</label>
+          <label for="hours-worked" data-i18n="quote.hoursWorked">Hours I will work</label>
           <input id="hours-worked" type="number" inputmode="decimal" step="any">
           <div class="field hourly-rate-field">
-            <label for="target-hourly-rate">My target Rs per hour</label>
+            <label for="target-hourly-rate" data-i18n="quote.targetHourlyRate">My target Rs per hour</label>
             <input id="target-hourly-rate" type="number" inputmode="decimal" step="any">
           </div>
         </div>
         <p class="target-total" id="target-total" aria-live="polite" hidden></p>
 
         <div class="field">
-          <label for="usd-rate">My bank's USD to PKR rate</label>
+          <label for="usd-rate" data-i18n="quote.bankRate">My bank's USD to PKR rate</label>
           <input id="usd-rate" type="number" inputmode="decimal" step="any" aria-describedby="rate-hint">
-          <p class="hint" id="rate-hint">Use the rate your bank gave you last time</p>
+          <p class="hint" id="rate-hint" data-i18n="quote.bankRateHint">Use the rate your bank gave you last time</p>
         </div>
 
         <div class="field">
-          <span class="field-label" id="platform-label">Platform</span>
+          <span class="field-label" id="platform-label" data-i18n="quote.platform">Platform</span>
           <div class="segmented" id="platform-group" role="group" aria-labelledby="platform-label"></div>
         </div>
 
         <div class="field">
-          <label for="withdrawal-method">Withdrawal method</label>
+          <label for="withdrawal-method" data-i18n="quote.withdrawalMethod">Withdrawal method</label>
           <select id="withdrawal-method"></select>
         </div>
 
         <div class="field">
-          <label for="service-fee">Service fee %</label>
+          <label for="service-fee" data-i18n="quote.serviceFee">Service fee %</label>
           <input id="service-fee" type="number" inputmode="decimal" step="any">
         </div>
 
         <div class="field">
-          <label for="withdrawal-fee">Withdrawal fee $</label>
+          <label for="withdrawal-fee" data-i18n="quote.withdrawalFee">Withdrawal fee $</label>
           <input id="withdrawal-fee" type="number" inputmode="decimal" step="any">
         </div>
 
         <div class="field">
-          <label for="other-fees">Other fees $</label>
+          <label for="other-fees" data-i18n="quote.otherFees">Other fees $</label>
           <input id="other-fees" type="number" inputmode="decimal" step="any">
         </div>
 
-        <p class="fee-note">Fees change. Check the platform.</p>
+        <p class="fee-note" data-i18n="quote.feeNote">Fees change. Check the platform.</p>
       </form>
 
       <ul class="quote-errors" id="quote-errors" aria-live="polite" hidden></ul>
@@ -92,64 +92,64 @@
         <p class="quote-line" id="quote-line"></p>
       </div>
       <div class="quote-actions">
-        <button type="button" class="copy-quote" id="copy-quote" disabled>Copy quote</button>
-        <button type="button" class="copy-quote" id="share-whatsapp" hidden>Share on WhatsApp</button>
+        <button type="button" class="copy-quote" id="copy-quote" disabled data-i18n="quote.copy">Copy quote</button>
+        <button type="button" class="copy-quote" id="share-whatsapp" hidden data-i18n="quote.shareWhatsapp">Share on WhatsApp</button>
       </div>
       <p class="copy-status" id="copy-status" aria-live="polite"></p>
       <div class="payout-warning" id="payout-warning" role="status" hidden></div>
       <section class="batch-savings-card" id="batch-savings-card" hidden>
         <div class="field batch-count-field">
-          <label for="jobs-to-batch">Jobs to batch</label>
+          <label for="jobs-to-batch" data-i18n="quote.batchJobs">Jobs to batch</label>
           <input id="jobs-to-batch" type="number" inputmode="numeric" step="1" min="2" max="20" value="3">
         </div>
-        <p class="batch-count-error" id="batch-count-error" role="status" hidden>Enter a whole number from 2 to 20.</p>
+        <p class="batch-count-error" id="batch-count-error" role="status" hidden data-i18n="quote.batchInvalid">Enter a whole number from 2 to 20.</p>
         <p class="batch-savings-line" id="batch-savings-line" hidden></p>
       </section>
       <section class="breakdown-card" id="breakdown-card" aria-labelledby="breakdown-title" hidden>
-        <h2 id="breakdown-title">What you keep</h2>
+        <h2 id="breakdown-title" data-i18n="quote.breakdownTitle">What you keep</h2>
         <dl class="breakdown-rows">
-          <div><dt>Client pays (USD)</dt><dd id="breakdown-client"></dd></div>
-          <div><dt>Platform fee (USD)</dt><dd id="breakdown-platform-usd"></dd></div>
-          <div><dt>Platform fee (Rs)</dt><dd id="breakdown-platform-pkr"></dd></div>
-          <div><dt>Withdrawal fee (USD)</dt><dd id="breakdown-withdrawal-usd"></dd></div>
-          <div><dt>Withdrawal fee (Rs)</dt><dd id="breakdown-withdrawal-pkr"></dd></div>
-          <div><dt>You receive (USD)</dt><dd id="breakdown-receive-usd"></dd></div>
-          <div><dt>You receive (Rs)</dt><dd id="breakdown-receive-pkr"></dd></div>
+          <div><dt data-i18n="quote.clientPaysUsd">Client pays (USD)</dt><dd id="breakdown-client"></dd></div>
+          <div><dt data-i18n="quote.platformFeeUsd">Platform fee (USD)</dt><dd id="breakdown-platform-usd"></dd></div>
+          <div><dt data-i18n="quote.platformFeeRs">Platform fee (Rs)</dt><dd id="breakdown-platform-pkr"></dd></div>
+          <div><dt data-i18n="quote.withdrawalFeeUsd">Withdrawal fee (USD)</dt><dd id="breakdown-withdrawal-usd"></dd></div>
+          <div><dt data-i18n="quote.withdrawalFeeRs">Withdrawal fee (Rs)</dt><dd id="breakdown-withdrawal-pkr"></dd></div>
+          <div><dt data-i18n="quote.youReceiveUsd">You receive (USD)</dt><dd id="breakdown-receive-usd"></dd></div>
+          <div><dt data-i18n="quote.youReceiveRs">You receive (Rs)</dt><dd id="breakdown-receive-pkr"></dd></div>
         </dl>
       </section>
       <section class="mistake-card" id="mistake-card" aria-labelledby="mistake-title" hidden>
-        <h2 id="mistake-title">Common mistake check</h2>
+        <h2 id="mistake-title" data-i18n="quote.mistakeTitle">Common mistake check</h2>
         <p id="mistake-text"></p>
       </section>
       <section class="recent-card" aria-labelledby="recent-title">
         <div class="recent-heading">
-          <h2 id="recent-title">Recent quotes</h2>
-          <button type="button" class="clear-history" id="clear-history" hidden>Clear history</button>
+          <h2 id="recent-title" data-i18n="quote.recentTitle">Recent quotes</h2>
+          <button type="button" class="clear-history" id="clear-history" hidden data-i18n="quote.clearHistory">Clear history</button>
         </div>
-        <p class="recent-empty" id="recent-empty">No quotes yet</p>
+        <p class="recent-empty" id="recent-empty" data-i18n="quote.noQuotes">No quotes yet</p>
         <ul class="recent-list" id="recent-list" hidden></ul>
       </section>
     </section>
     <section class="card panel" id="panel-payout" role="tabpanel" aria-labelledby="tab-payout" tabindex="0" hidden>
       <form id="payout-form" novalidate>
         <div class="field">
-          <span class="field-label" id="payout-platform-label">Platform</span>
+          <span class="field-label" id="payout-platform-label" data-i18n="payout.platform">Platform</span>
           <div class="segmented" id="payout-platform-group" role="group" aria-labelledby="payout-platform-label"></div>
         </div>
         <div class="field">
-          <label for="payout-method">Withdrawal method</label>
+          <label for="payout-method" data-i18n="payout.withdrawalMethod">Withdrawal method</label>
           <select id="payout-method"></select>
         </div>
         <div class="field">
-          <label for="usd-withdrew">USD I withdrew</label>
+          <label for="usd-withdrew" data-i18n="payout.usdWithdrawn">USD I withdrew</label>
           <input id="usd-withdrew" type="number" inputmode="decimal" step="any">
         </div>
         <div class="field">
-          <label for="pkr-received">Rs that reached my bank</label>
+          <label for="pkr-received" data-i18n="payout.rupeesReceived">Rs that reached my bank</label>
           <input id="pkr-received" type="number" inputmode="decimal" step="any">
         </div>
         <div class="field">
-          <label for="expected-rate">The rate I expected (optional)</label>
+          <label for="expected-rate" data-i18n="payout.expectedRate">The rate I expected (optional)</label>
           <input id="expected-rate" type="number" inputmode="decimal" step="any">
         </div>
       </form>
@@ -157,42 +157,42 @@
       <div class="payout-result" id="payout-result" aria-live="polite" hidden>
         <p class="payout-rate" id="payout-rate"></p>
         <p class="payout-gap" id="payout-gap" hidden></p>
-        <p class="payout-gap-note" id="payout-gap-note" hidden>This gap includes the bank's rate spread and any bank fees.</p>
+        <p class="payout-gap-note" id="payout-gap-note" hidden data-i18n="payout.gapNote">This gap includes the bank's rate spread and any bank fees.</p>
         <div class="payout-save-controls">
           <label class="anonymous-consent" for="share-payout-check">
             <input id="share-payout-check" type="checkbox" checked>
-            <span>Share my numbers anonymously (no name, no contact)</span>
+            <span data-i18n="payout.shareAnonymous">Share my numbers anonymously (no name, no contact)</span>
           </label>
-          <button type="button" class="save-payout-check" id="save-payout-check">Save this check</button>
+          <button type="button" class="save-payout-check" id="save-payout-check" data-i18n="payout.save">Save this check</button>
           <p class="payout-save-message" id="payout-save-message" aria-live="polite" hidden></p>
         </div>
       </div>
       <div class="payout-stats" id="payout-stats" aria-live="polite" hidden>
         <p id="payout-stats-text"></p>
-        <p class="payout-small-sample" id="payout-small-sample" hidden>Based on a small number of checks.</p>
+        <p class="payout-small-sample" id="payout-small-sample" hidden data-i18n="payout.smallSample">Based on a small number of checks.</p>
       </div>
     </section>
     <section class="card panel formula-panel" id="panel-formula" role="tabpanel" aria-labelledby="tab-formula" tabindex="0" hidden>
       <p class="formula-summary" id="formula-summary" aria-live="polite"></p>
-      <div class="formula-table-wrap" role="region" aria-label="Formula test results" tabindex="0">
+      <div class="formula-table-wrap" role="region" aria-label="Formula test results" data-i18n-aria="formula.resultsLabel" tabindex="0">
         <table class="formula-table">
           <thead>
-            <tr><th scope="col">Test</th><th scope="col">Expected</th><th scope="col">Actual</th><th scope="col">Result</th></tr>
+            <tr><th scope="col" data-i18n="formula.test">Test</th><th scope="col" data-i18n="formula.expected">Expected</th><th scope="col" data-i18n="formula.actual">Actual</th><th scope="col" data-i18n="formula.result">Result</th></tr>
           </thead>
           <tbody id="formula-results"></tbody>
         </table>
       </div>
-      <p>For validation rows, 'error found' means the app correctly rejected bad input.</p>
+      <p data-i18n="formula.validationNote">For validation rows, 'error found' means the app correctly rejected bad input.</p>
       <div class="formula-explanation">
-        <p>Quote = (money you need + withdrawal fee) divided by (1 minus the platform fee).</p>
-        <p>Example: you want $100, the withdrawal fee is $3 and the platform fee is 20%. (100 + 3) / 0.8 = $128.75.</p>
-        <p>Upwork's own help page shows that $20 net at a 10% fee equals $22.22.</p>
+        <p data-i18n="formula.equation">Quote = (money you need + withdrawal fee) divided by (1 minus the platform fee).</p>
+        <p data-i18n="formula.example">Example: you want $100, the withdrawal fee is $3 and the platform fee is 20%. (100 + 3) / 0.8 = $128.75.</p>
+        <p data-i18n="formula.upworkNote">Upwork's own help page shows that $20 net at a 10% fee equals $22.22.</p>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>Fees change. Check the platform. Anonymous, numbers only.</p>
+    <p data-i18n="footer.note">Fees change. Check the platform. Anonymous, numbers only.</p>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
