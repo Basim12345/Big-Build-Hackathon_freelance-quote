@@ -27,12 +27,7 @@ One anonymous designer was interviewed. He worked on Fiverr about a year ago and
 He also said that remittance payments nowadays arrive through JazzCash and NayaPay with a bit less deduction in taxes. **This is his statement, not verified by me; the app does not model it.**
 
 This was one interview, not a survey.  
-Permission to quote: [YES/NO]
 
-### Poll and personal payout example
-
-- Poll: Not collected.
-- My own payout example: Not collected.
 
 ### Sources and preset fees
 
